@@ -22,3 +22,5 @@ const connectDB = async () => {
     console.error("MongoDB connection error: err place 2", error);
   }
 };
+
+export default connectDB;

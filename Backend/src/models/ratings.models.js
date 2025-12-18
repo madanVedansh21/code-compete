@@ -1,28 +1,43 @@
 import mongoose, { Schema } from "mongoose";
 
-const ratingSchema = new Schema(
+const ratingSnapshotSchema = new Schema(
   {
-    ratingHistory: [
-      {
-        date: {
-          type: Date,
-          required: true,
-        },
-        rating: {
-          type: Number,
-          required: true,
-        },
-      },
-    ],
     user: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      unique: true,
+      index: true,
+    },
+    date: {
+      type: Date,
+      required: true,
+      index: true,
+    },
+    rating: {
+      type: Number,
+      required: true,
     },
   },
   { timestamps: true }
 );
 
-const Rating = mongoose.model("Rating", ratingSchema);
-export default Rating;
+ratingSnapshotSchema.index({ user: 1, date: 1 }, { unique: true });
+
+export const RatingSnapshot = mongoose.model(
+  "RatingSnapshot",
+  ratingSnapshotSchema
+);
+
+/* 
+changes given by chat gpt for future scaling ?
+
+Still one snapshot per week
+Still written by cron
+Still fetched by frontend
+
+BUT:
+no document growth
+easy querying
+easy graph slicing
+future-proof
+*/

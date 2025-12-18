@@ -12,11 +12,7 @@ const matchSchema = new Schema(
       ref: "User",
       required: true,
     },
-    result: {
-      type: String,
-      enum: ["player1_win", "player2_win", "draw"],
-      required: true,
-    },
+    winner: { type: Schema.Types.ObjectId, ref: "User", default: null }, // null means draw
     playedAt: {
       type: Date,
       default: Date.now,
@@ -37,6 +33,11 @@ const matchSchema = new Schema(
     timestamps: true,
   }
 );
+
+// indexes for efficient querying -> the notes for this addition are there in notion -> chat gpt told me to add this
+// this was the new thing i learned in this project
+matchSchema.index({ player1: 1, playedAt: 1 });
+matchSchema.index({ player2: 1, playedAt: 1 });
 
 const Match = mongoose.model("Match", matchSchema);
 export default Match;

@@ -17,11 +17,12 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(cookieParser());
 app.use(passport.initialize());
 
-// verifyJwt middleware added now
+// for the cronjobs
+import "./cronjobs/ratingGraph.cronjobs.js";
 
 import authRoutes from "./routes/auth.routes.js";
 app.use("/auth", authRoutes);
+import userRoutes from "./routes/user.routes.js";
+app.use("/api/user", userRoutes);
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server running on port ${process.env.PORT}`);
-});
+export default app;
