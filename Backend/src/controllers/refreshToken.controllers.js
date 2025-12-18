@@ -13,7 +13,7 @@ export const refreshAccessToken = (req, res) => {
 
     const newAccessToken = generateAccessToken(decoded.userId);
 
-    res.json({ accessToken: newAccessToken });
+    res.json({ accessToken: newAccessToken }); // this just gives the new access token in response
   } catch (err) {
     return res.status(401).json({ message: "Invalid refresh token" });
   }
