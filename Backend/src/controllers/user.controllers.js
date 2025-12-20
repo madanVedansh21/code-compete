@@ -116,3 +116,49 @@ export const getFriendList = async (req, res) => {
   }
 };
 
+export const addFriendToList = async (req, res) => {
+  try {
+    const fullName = req.body;
+    const userId = req.userId; // to add the friend to this user's friend list
+
+    const friend = await User.findOne({ fullName: fullName }).select(
+      "_id fullName email rating avatarUrl"
+    );
+
+    if (!friend) {
+      return res.status(404).json({ message: "Friend not found" });
+    }
+
+    // adding the user into users friend list
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // check if the friend is already in the user's friend list
+    if (user.friends.includes(friend._id)) {
+      return res
+        .status(400)
+        .json({ message: "Friend is already in your friend list" });
+    }
+
+    if (friend._id.toString() === userId) {
+      return res
+        .status(400)
+        .json({ message: "You cannot add yourself as a friend" });
+    }
+
+    user.friends.push(friend._id);
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Friend added successfully",
+      data: friend,
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "something went wrong while adding friend" });
+  }
+};
