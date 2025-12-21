@@ -1,9 +1,14 @@
 import express from "express";
 import { verifyJWT } from "../middlewares/auth.middlewares.js";
-import { getUserRatings } from "../controllers/user.controllers.js";
+import {
+  getUserRatings,
+  getUserObject,
+  updateUserImageUrl,
+} from "../controllers/user.controllers.js";
 const router = express.Router();
 
 // *--------- USER ROUTES ---------* //
 router.get("/:id/ratings", verifyJWT, getUserRatings); // for the frontend to get the rating to plot the graph
-
+router.get("/getUserforFrontend", verifyJWT, getUserObject); // for the frontend to get the User object with all the details
+router.post("/updateImgUrl", verifyJWT, updateUserImageUrl); // to update the user image url
 export default router;

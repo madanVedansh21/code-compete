@@ -162,3 +162,22 @@ export const addFriendToList = async (req, res) => {
       .json({ message: "something went wrong while adding friend" });
   }
 };
+
+export const updateUserImageUrl = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const user = await User.findOne({ _id: userId });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    const { avatarUrl } = req.body; // get the new image url from the json that is sent in the request body
+    user.avatarUrl = avatarUrl;
+    await user.save();
+    return res.status(200).json({
+      success: true,
+      message: "User image url updated successfully",
+    });
+  } catch (error) {
+    console.log("error updating the User's image url ", error);
+  }
+};
