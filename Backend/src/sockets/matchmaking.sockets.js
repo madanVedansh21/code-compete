@@ -5,6 +5,8 @@ import {
 } from "../redis/queue.redis.js";
 import { isUserPresent } from "../redis/presence.redis.js";
 import { createMatch } from "../redis/match.redis.js";
+import { checkRateLimit } from "../redis/rateLimit.redis.js"; // still left to implement
+import { executeCode } from "../piston/apiWrapper.piston.js";
 
 export function matchmakingHandlers(io, socket) {
   const userId = socket.userId;
@@ -69,5 +71,64 @@ export function matchmakingHandlers(io, socket) {
   socket.on("disconnect", async () => {
     console.log(` User ${userId} disconnected`);
     await removeFromQueue(userId);
+  });
+}
+
+export function submitHandlers(io, socket) {
+  const userId = socket.userId;
+
+  // USER SUBMITS CODE
+  socket.on("match:submit", async (data) => {
+    try {
+      // STEP 1: RATE LIMIT CHECK (5 submissions per 60 seconds)
+      const rateLimitResult = await checkRateLimit(userId, 5, 60);
+
+      if (!rateLimitResult.allowed) {
+        console.log(
+          ` User ${userId} rate limited - wait ${rateLimitResult.resetIn}s`
+        );
+
+        return socket.emit("match:submit:error", {
+          success: false,
+          message: `Too many submissions. Please wait ${rateLimitResult.resetIn} seconds.`,
+          resetIn: rateLimitResult.resetIn,
+        });
+      }
+
+      // STEP 2: VALIDATE INPUT
+      const { matchId, code, language } = data;
+      if (!matchId || !code || !language) {
+        return socket.emit("match:submit:error", {
+          success: false,
+          message: "Missing required fields (matchId, code, language)",
+        });
+      }
+
+      console.log(
+        ` User ${userId} submitted code for match ${matchId} (${rateLimitResult.remaining} attempts remaining)`
+      );
+
+      // STEP 3: CALL PISTON API (TODO: implement this)
+      const result = await executeCode(
+        language,
+        "latest",
+        code,
+        data.stdin || ""
+      );
+
+      // STEP 4: EMIT SUCCESS
+      socket.emit("match:submit:success", {
+        success: true,
+        remaining: rateLimitResult.remaining,
+        resetIn: rateLimitResult.resetIn,
+        message: "Code submitted successfully",
+      }); // still left to add the logic to end the game
+    } catch (error) {
+      console.error(" Error in match:submit handler:", error);
+      socket.emit("match:submit:error", {
+        success: false,
+        message: "Internal server error",
+      });
+    }
   });
 }

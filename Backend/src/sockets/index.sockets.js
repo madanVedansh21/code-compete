@@ -1,7 +1,7 @@
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 import cookie from "cookie";
-import { matchmakingHandlers } from "./matchmaking.sockets.js";
+import { matchmakingHandlers, submitHandlers } from "./matchmaking.sockets.js";
 import { setPresence, removePresence } from "../redis/presence.redis.js";
 
 export function setupSockets(server) {
@@ -45,6 +45,9 @@ export function setupSockets(server) {
 
       // 7. Matchmaking events
       matchmakingHandlers(io, socket);
+
+      // Handle submit event
+      submitHandlers(io, socket);
 
       // 8. Handle disconnect
       socket.on("disconnect", async () => {
