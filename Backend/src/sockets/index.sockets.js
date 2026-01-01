@@ -8,7 +8,7 @@ export function setupSockets(server) {
   const io = new Server(server, {
     cors: {
       origin: "http://localhost:5173", // change in production
-      credentials: true,
+      credentials: true, // allow cookies
     },
   });
 
@@ -30,7 +30,7 @@ export function setupSockets(server) {
       socket.userId = decoded._id;
       socket.user = decoded;
 
-      console.log(`🔌 User connected WS: ${socket.userId} (${socket.id})`);
+      console.log(` User connected WS: ${socket.userId} (${socket.id})`);
 
       // 4. Add user to personal room
       socket.join(`user:${socket.userId}`);
@@ -48,7 +48,7 @@ export function setupSockets(server) {
 
       // 8. Handle disconnect
       socket.on("disconnect", async () => {
-        console.log(`⚠️ User disconnected: ${socket.userId}`);
+        console.log(` User disconnected: ${socket.userId}`);
         await removePresence(socket.userId);
       });
     } catch (err) {

@@ -40,7 +40,7 @@ export function matchmakingHandlers(io, socket) {
       const match = await createMatch(p1, p2);
 
       console.log(
-        `🎮 MATCH CREATED → ${p1} vs ${p2} → matchId: ${match.matchId}`
+        ` MATCH CREATED → ${p1} vs ${p2} → matchId: ${match.matchId}`
       );
 
       // 5. Both players join shared match room
