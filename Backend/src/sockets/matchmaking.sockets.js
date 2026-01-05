@@ -5,7 +5,7 @@ import {
 } from "../redis/queue.redis.js";
 import { isUserPresent } from "../redis/presence.redis.js";
 import { createMatch } from "../redis/match.redis.js";
-import { checkRateLimit } from "../redis/rateLimit.redis.js"; // still left to implement
+import { checkRateLimit } from "../redis/ratelimit.redis.js"; // still left to implement
 import { executeCode } from "../piston/apiWrapper.piston.js";
 
 export function matchmakingHandlers(io, socket) {
@@ -80,8 +80,8 @@ export function submitHandlers(io, socket) {
   // USER SUBMITS CODE
   socket.on("match:submit", async (data) => {
     try {
-      // STEP 1: RATE LIMIT CHECK (5 submissions per 60 seconds)
-      const rateLimitResult = await checkRateLimit(userId, 5, 60);
+      // STEP 1: RATE LIMIT CHECK (4 submissions per 60 seconds)
+      const rateLimitResult = await checkRateLimit(userId, 4, 60);
 
       if (!rateLimitResult.allowed) {
         console.log(
