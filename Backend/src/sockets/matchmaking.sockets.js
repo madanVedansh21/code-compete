@@ -6,7 +6,7 @@ import {
 import { isUserPresent } from "../redis/presence.redis.js";
 import { createMatch } from "../redis/match.redis.js";
 import { checkRateLimit } from "../redis/ratelimit.redis.js"; // still left to implement
-import { executeCode } from "../piston/apiWrapper.piston.js";
+import { executeCode, runTestCases } from "../piston/apiWrapper.piston.js";
 
 export function matchmakingHandlers(io, socket) {
   const userId = socket.userId;
@@ -108,21 +108,41 @@ export function submitHandlers(io, socket) {
         ` User ${userId} submitted code for match ${matchId} (${rateLimitResult.remaining} attempts remaining)`
       );
 
-      // STEP 3: CALL PISTON API (TODO: implement this)
-      const result = await executeCode(
-        language,
-        "latest",
-        code,
-        data.stdin || ""
-      );
+      // STEP 3: RUN CODE AGAINST TEST CASES
+      const result = await runTestCases(code, language);
 
-      // STEP 4: EMIT SUCCESS
-      socket.emit("match:submit:success", {
-        success: true,
-        remaining: rateLimitResult.remaining,
-        resetIn: rateLimitResult.resetIn,
-        message: "Code submitted successfully",
-      }); // still left to add the logic to end the game
+      // STEP 4: CHECK IF ALL TEST CASES PASSED
+      if (result.allPassed) {
+        console.log(
+          ` User ${userId} PASSED all test cases for match ${matchId}`
+        );
+
+        socket.emit("match:submit:success", {
+          success: true,
+          allPassed: true,
+          totalTests: result.totalTests,
+          passedTests: result.passedTests,
+          remaining: rateLimitResult.remaining,
+          resetIn: rateLimitResult.resetIn,
+          message: "All test cases passed! ",
+          results: result.results,
+        });
+      } else {
+        console.log(
+          ` User ${userId} FAILED some test cases for match ${matchId}`
+        );
+
+        socket.emit("match:submit:success", {
+          success: true,
+          allPassed: false,
+          totalTests: result.totalTests,
+          passedTests: result.passedTests,
+          remaining: rateLimitResult.remaining,
+          resetIn: rateLimitResult.resetIn,
+          message: `${result.passedTests}/${result.totalTests} test cases passed`,
+          results: result.results,
+        });
+      }
     } catch (error) {
       console.error(" Error in match:submit handler:", error);
       socket.emit("match:submit:error", {
