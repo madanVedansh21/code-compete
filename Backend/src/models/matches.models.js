@@ -17,11 +17,6 @@ const matchSchema = new Schema(
       type: Date,
       default: Date.now,
     },
-    currentStatus: {
-      type: String,
-      enum: ["ongoing", "completed"],
-      default: "ongoing",
-    },
     updatedRatingPlayer1: {
       type: Number,
     },
