@@ -162,3 +162,56 @@ export const addFriendToList = async (req, res) => {
       .json({ message: "something went wrong while adding friend" });
   }
 };
+
+export const updateUserImageUrl = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const user = await User.findOne({ _id: userId });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    const { avatarUrl } = req.body; // get the new image url from the json that is sent in the request body
+    user.avatarUrl = avatarUrl;
+    await user.save();
+    return res.status(200).json({
+      success: true,
+      message: "User image url updated successfully",
+    });
+  } catch (error) {
+    console.log("error updating the User's image url ", error);
+  }
+};
+
+export const removeFriendFromList = async (req, res) => {
+  try {
+    const friendId = req.body.friendId; // the id of the friend to be removed
+    const userId = req.userId; // to remove the friend from this user's friend list
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    // check if the friend is in the user's friend list
+    if (!user.friends.includes(friendId)) {
+      return res
+        .status(400)
+        .json({ message: "Friend is not in your friend list" });
+    }
+    user.friends = user.friends.filter(
+      (frdId) => frdId.toString() !== friendId
+    );
+    await user.save();
+    return res.status(200).json({
+      success: true,
+      message: "Friend removed successfully",
+    });
+  } catch (error) {
+    res
+      .send(500)
+      .json({ message: "something went wrong while removing friend" });
+  }
+};
+
+
+
+

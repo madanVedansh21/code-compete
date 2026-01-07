@@ -5,7 +5,7 @@ export const refreshAccessToken = (req, res) => {
   const refreshToken = req.cookies.refreshToken;
 
   if (!refreshToken) {
-    return res.status(401).json({ message: "No refresh token" });
+    return res.status(401).json({ message: "No refresh token found" });
   }
 
   try {
