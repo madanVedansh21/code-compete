@@ -1,4 +1,4 @@
-import Aurora from "./Aurora";
+import Aurora from "./AuroraHelper";
 
 export default function Hero() {
   return (
