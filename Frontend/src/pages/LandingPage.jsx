@@ -1,12 +1,14 @@
-import React from 'react'
-import Navbar from '../components/Navbar'
-import Hero from '../components/AuroraMain'
+import React from "react";
+import Navbar from "../components/Navbar";
+import Hero from "../components/AuroraMain";
+
 const LandingPage = () => {
   return (
-    <div>
-      
+    <div className="w-full h-screen">
+      <Navbar />
+      <Hero />
     </div>
-  )
-}
+  );
+};
 
-export default LandingPage
+export default LandingPage;
