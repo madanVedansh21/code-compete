@@ -8,6 +8,7 @@ import {
 const router = express.Router();
 
 // *--------- USER ROUTES ---------* //
+router.get("/getuser", verifyJWT, getUserObject); // to get the user object for the logged in user
 router.get("/:id/ratings", verifyJWT, getUserRatings); // for the frontend to get the rating to plot the graph
 router.get("/getUserforFrontend", verifyJWT, getUserObject); // for the frontend to get the User object with all the details
 router.post("/updateImgUrl", verifyJWT, updateUserImageUrl); // to update the user image url

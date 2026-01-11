@@ -62,7 +62,7 @@ export const googleCallback = async (req, res) => {
     //  REDIRECT TO FRONTEND
     res.redirect(
       `${process.env.FRONTEND_URL}/oauth-success?token=${accessToken}`
-    );
+    ); // here not sending json response but redirecting to frontend with access token in query params
   } catch (error) {
     console.error("OAuth callback error:", error);
     res.redirect(`${process.env.FRONTEND_URL}/login?error=auth_failed`);

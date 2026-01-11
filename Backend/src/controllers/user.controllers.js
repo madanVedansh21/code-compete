@@ -211,7 +211,3 @@ export const removeFriendFromList = async (req, res) => {
       .json({ message: "something went wrong while removing friend" });
   }
 };
-
-
-
-

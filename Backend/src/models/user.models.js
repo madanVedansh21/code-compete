@@ -34,6 +34,20 @@ const userSchema = new Schema(
         ref: "User",
       },
     ],
+    refreshToken: {
+      token: {
+        type: String,
+        required: true,
+      },
+      createdAt: {
+        type: Date,
+        default: Date.now,
+      },
+      expiresAt: {
+        type: Date,
+        required: true,
+      },
+    },
   },
   { timestamps: true }
 );
