@@ -1,8 +1,25 @@
 @import "tailwindcss";
+@tailwind utilities;
+
+/* Import Pixel Font */
+@import url("https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap");
 
 /* Custom gradient background utility */
 .bg-gradient-dark-green {
   background: linear-gradient(to bottom, #000000 0%, #0a3d1f 100%);
+}
+
+/* Pixel Font Class */
+.pixel-font {
+  font-family: "Press Start 2P", monospace;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  /* Inherit color from context so we can reuse Tailwind color utilities */
+  color: inherit;
+  display: inline-block;
+  font-size: 0.9em; /* slightly smaller than surrounding heading */
+  transform: scaleX(0.92); /* slightly compress horizontally */
+  letter-spacing: -0.02em;
 }
 
 body,
@@ -133,7 +150,9 @@ html {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    background-color: #18181b; /* Tailwind zinc-900, blackish grey */
+    color: #f8fafc; /* Tailwind slate-50 for text */
+    @apply text-slate-50;
   }
 }
 

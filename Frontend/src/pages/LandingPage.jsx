@@ -1,12 +1,10 @@
 import React from "react";
 import Navbar from "../components/Navbar";
-import Hero from "../components/AuroraMain";
-
+import Sidebar from "../components/home-page/Sidebar";
 const LandingPage = () => {
   return (
     <div className="w-full h-screen">
-      <Navbar />
-      <Hero />
+      <Sidebar />
     </div>
   );
 };
