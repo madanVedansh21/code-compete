@@ -99,7 +99,7 @@ export const getFriendList = async (req, res) => {
     const userId = req.userId;
 
     const user = await User.findById(userId)
-      .populate("friends", "_id -googleId fullName -email rating -avatarUrl")
+      .populate("friends", "_id -googleId fullName -email rating avatarUrl")
       .select("friends");
 
     if (!user) {

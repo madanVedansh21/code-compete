@@ -1,16 +1,18 @@
 import React from "react";
 import Navbar from "../components/Navbar";
-import Sidebar from "../components/home-page/Sidebar";
-import TopBar from "../components/home-page/TopBarUserP";
 
 const LandingPage = () => {
   return (
     <div className="w-full h-screen">
-      <Sidebar />
-      <div className="ml-56 flex flex-col h-screen">
-        <TopBar />
-        <div className="flex-1 bg-[#1e1e20] p-6 overflow-y-auto">
-          {/* Main content goes here */}
+      <Navbar />
+      <div className="flex items-center justify-center h-full bg-gradient-dark-green">
+        <div className="text-center">
+          <h1 className="pixel-font text-6xl text-white mb-4">
+            Welcome to Code Compete
+          </h1>
+          <p className="text-slate-300 text-xl font-mono">
+            The ultimate coding battle arena
+          </p>
         </div>
       </div>
     </div>
