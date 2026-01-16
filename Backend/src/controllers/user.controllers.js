@@ -211,3 +211,23 @@ export const removeFriendFromList = async (req, res) => {
       .json({ message: "something went wrong while removing friend" });
   }
 };
+
+export const getStreakCount = async (req, res) => {
+  try {
+    const userId = req.params.id;
+    const user = await User.findById(userId).select("streakeDetails");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    return res.status(200).json({
+      success: true,
+      data: {
+        streakCount: user.streakCount,
+        lastActiveDate: user.lastActiveDate,
+      },
+    });
+  } catch (error) {
+    console.error("Error in getStreakCount:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};

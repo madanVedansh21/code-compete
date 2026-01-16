@@ -24,6 +24,16 @@ const userSchema = new Schema(
       type: Number,
       default: 800,
     },
+    streakeDetails: {
+      currentStreak: {
+        type: Number,
+        default: 0,
+      },
+      longestStreak: {
+        type: Number,
+        default: 0,
+      },
+    },
     avatarUrl: {
       type: String,
       default: "",

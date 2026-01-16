@@ -1,13 +1,4 @@
 @import "tailwindcss";
-@tailwind utilities;
-
-/* Import Pixel Font */
-@import url("https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap");
-
-/* Custom gradient background utility */
-.bg-gradient-dark-green {
-  background: linear-gradient(to bottom, #000000 0%, #0a3d1f 100%);
-}
 
 /* Pixel Font Class */
 .pixel-font {
