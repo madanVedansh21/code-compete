@@ -50,8 +50,8 @@ export default function GetFriends() {
           <Users className="w-5 h-5 text-emerald-400" strokeWidth={2} />
           <h2 className="pixel-font text-lg text-white">Friends</h2>
         </div>
-        <div className="text-center text-slate-400 text-sm pixel-font py-4">
-          Loading friends...
+        <div className="flex items-center justify-center py-12">
+          <div className="inline-block w-6 h-6 border-2 border-slate-600 border-t-emerald-500 rounded-full animate-spin"></div>
         </div>
       </div>
     );
@@ -83,8 +83,17 @@ export default function GetFriends() {
 
       <div className="space-y-3 overflow-y-auto max-h-[calc(100vh-200px)]">
         {friends.length === 0 ? (
-          <div className="text-center text-slate-400 text-sm pixel-font py-8">
-            No friends yet
+          <div className="text-center py-12">
+            <Users
+              className="w-12 h-12 text-slate-600 mx-auto mb-3"
+              strokeWidth={1.5}
+            />
+            <p className="pixel-font text-xs text-slate-400">
+              No friends added yet
+            </p>
+            <p className="pixel-font text-[10px] text-slate-500 mt-1">
+              Search and add friends to see them here
+            </p>
           </div>
         ) : (
           friends.map((friend) => (
@@ -93,7 +102,7 @@ export default function GetFriends() {
               className="flex items-center gap-3 p-3 bg-slate-800/40 rounded-lg hover:bg-slate-800/60 transition-colors duration-200"
             >
               {/* Avatar */}
-              <div className="w-12 h-12 flex-shrink-0">
+              <div className="w-12 h-12 shrink-0">
                 <img
                   src={friend.avatarUrl || "/profile.png"}
                   alt={friend.fullName}

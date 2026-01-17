@@ -4,7 +4,6 @@ import { useAuth } from "../../context/AuthContext";
 import {
   Code2,
   Trophy,
-  BookOpen,
   History,
   Users,
   Settings,
@@ -18,9 +17,8 @@ export default function Sidebar() {
   const location = useLocation();
 
   const navItems = [
+    { icon: Trophy, label: "Leaderboard", path: "/leaderboard" },
     { icon: Code2, label: "1v1 Duel", path: "/duel" },
-    { icon: Trophy, label: "Compete", path: "/compete" },
-    { icon: BookOpen, label: "Learn", path: "/learn" },
     { icon: History, label: "History", path: "/history" },
     { icon: Users, label: "Community", path: "/community" },
   ];
@@ -81,7 +79,7 @@ export default function Sidebar() {
 
             <button className="p-1.5 hover:bg-slate-700/30 rounded relative">
               <Bell className="w-4.25 h-4.25 text-slate-400" strokeWidth={2} />
-              <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+              {/* // todo remaining to show the count of notifications */}
             </button>
             <button className="p-1.5 hover:bg-slate-700/30 rounded">
               <Settings
@@ -95,4 +93,3 @@ export default function Sidebar() {
     </aside>
   );
 }
-  

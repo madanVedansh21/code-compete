@@ -92,8 +92,8 @@ const Main1v1 = () => {
   };
 
   return (
-    <div className="w-full h-full px-4 pt-8">
-      <div className="max-w-2xl w-full mx-auto">
+    <div className="w-full">
+      <div className="w-full">
         {/* Hero Section */}
         <div className="text-center mb-8">
           <h1 className="pixel-font text-4xl text-white mb-3 leading-tight">
