@@ -1,7 +1,5 @@
 import jwt from "jsonwebtoken";
-import { generateAccessToken } from "../utils/jwt.utils.js";
-import User from "../models/User.js"; // Adjust the path as necessary
-import { verifyRefreshToken } from "../utils/token.utils.js"; // Adjust the path as necessary
+import { generateAccessToken, verifyRefreshToken } from "../utils/jwt.utils.js";
 
 export const refreshAccessToken = async (req, res) => {
   const refreshToken = req.cookies.refreshToken; // Browser sends it automatically

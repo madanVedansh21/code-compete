@@ -23,10 +23,12 @@ const ratingSnapshotSchema = new Schema(
 
 ratingSnapshotSchema.index({ user: 1, date: 1 }, { unique: true });
 
-export const RatingSnapshot = mongoose.model(
+const RatingSnapshot = mongoose.model(
   "RatingSnapshot",
   ratingSnapshotSchema
 );
+
+export default RatingSnapshot;
 
 /* 
 changes given by chat gpt for future scaling ?

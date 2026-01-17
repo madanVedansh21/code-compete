@@ -1,7 +1,7 @@
 import User from "../models/user.models.js";
 import RatingSnapshot from "../models/ratings.models.js";
 
-/*
+/*s
  in the documentation that i have made for this project this is also mentioned what will the frontend will do 
 to fetch the documents and update the UI accordingly for the ratings graph 
 */
