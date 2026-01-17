@@ -10,7 +10,7 @@ export const getUserRatings = async (req, res) => {
 
     const ratings = await RatingSnapshot.find(
       { user: userId },
-      { _id: 0, date: 1, rating: 1 } // important to not send _id back and what else to send back
+      { _id: 0, date: 1, rating: 1 }, // important to not send _id back and what else to send back
     ).sort({
       date: 1,
     });
@@ -78,7 +78,7 @@ export const getUserObject = async (req, res) => {
   try {
     const userId = req.userId;
     const user = await User.findById(userId).select(
-      "-googleId _id fullName email rating avatarUrl friends createdAt updatedAt" // will not send back _id and googleId
+      "-googleId _id fullName email rating avatarUrl friends createdAt updatedAt", // will not send back _id and googleId
     );
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -122,7 +122,7 @@ export const addFriendToList = async (req, res) => {
     const userId = req.userId; // to add the friend to this user's friend list
 
     const friend = await User.findOne({ fullName: fullName }).select(
-      "_id fullName email rating avatarUrl"
+      "_id fullName email rating avatarUrl",
     );
 
     if (!friend) {
@@ -198,7 +198,7 @@ export const removeFriendFromList = async (req, res) => {
         .json({ message: "Friend is not in your friend list" });
     }
     user.friends = user.friends.filter(
-      (frdId) => frdId.toString() !== friendId
+      (frdId) => frdId.toString() !== friendId,
     );
     await user.save();
     return res.status(200).json({
@@ -228,6 +228,75 @@ export const getStreakCount = async (req, res) => {
     });
   } catch (error) {
     console.error("Error in getStreakCount:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const handleUserQuerySearch = async (req, res) => {
+  try {
+    const query = req.query.q;
+    if (!query || query.trim() === "") {
+      return res.status(200).json([]); // return empty array for empty query
+    }
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); // escape special characters for regex for attacks
+    const regex = new RegExp(escaped, "i"); // case-insensitive regex for matching
+    const users = await User.find({ fullName: { $regex: regex } })
+      .select("_id fullName email rating avatarUrl")
+      .limit(10);
+    return res.status(200).json(users);
+  } catch (error) {
+    console.error("Error in handleUserQuerySearch:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const getUserMatchesHistory = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 6;
+    const skip = (page - 1) * limit;
+    const matches = await Match.find({
+      $or: [
+        { player1: new mongoose.Types.ObjectId(userId) },
+        { player2: new mongoose.Types.ObjectId(userId) },
+      ],
+    })
+      .sort({ playedAt: -1 })
+      .skip(skip)
+      .limit(limit);
+    const totalMatches = await Match.countDocuments({
+      $or: [
+        { player1: new mongoose.Types.ObjectId(userId) },
+        { player2: new mongoose.Types.ObjectId(userId) },
+      ],
+    });
+    return res.status(200).json({
+      success: true,
+      matches: matches,
+      total: totalMatches,
+    });
+  } catch (error) {
+    console.error("Error in getUserMatchesHistory:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const getUserByParamId = async (req, res) => {
+  try {
+    const userId = req.params.id;
+    const user = await User.findById(userId).select(
+      "_id fullName email rating avatarUrl",
+    );
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    return res.status(200).json({
+      success: true,
+      data: user,
+    });
+  } catch (error) {
+    console.error("Error in getUserByParamId:", error);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
