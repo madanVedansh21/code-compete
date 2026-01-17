@@ -92,14 +92,14 @@ const Main1v1 = () => {
   };
 
   return (
-    <div className="w-full h-full flex items-center justify-center px-4">
-      <div className="max-w-xl w-full">
+    <div className="w-full h-full px-4 pt-8">
+      <div className="max-w-2xl w-full mx-auto">
         {/* Hero Section */}
-        <div className="text-center mb-6">
-          <h1 className="pixel-font text-3xl text-white mb-2 leading-tight">
+        <div className="text-center mb-8">
+          <h1 className="pixel-font text-4xl text-white mb-3 leading-tight">
             1v1 Code Duel
           </h1>
-          <p className="text-slate-400 text-sm pixel-font">
+          <p className="text-slate-400 text-base pixel-font">
             Challenge opponents in real-time coding battles
           </p>
         </div>
@@ -107,95 +107,87 @@ const Main1v1 = () => {
         {/* Main Card */}
         <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 overflow-hidden">
           {/* Stats Grid */}
-          <div className="grid grid-cols-3 gap-3 p-4 border-b border-slate-700/50">
-            <div className="flex flex-col items-center gap-1 p-3 bg-slate-800/40 rounded-lg">
-              <Swords className="w-6 h-6 text-emerald-400" strokeWidth={2} />
-              <span className="pixel-font text-xs text-slate-400">
+          <div className="grid grid-cols-3 gap-4 p-6 border-b border-slate-700/50">
+            <div className="flex flex-col items-center gap-2 p-4 bg-slate-800/40 rounded-lg">
+              <Swords className="w-7 h-7 text-emerald-400" strokeWidth={2} />
+              <span className="pixel-font text-sm text-slate-400">
                 Wins Today
               </span>
-              <span className="pixel-font text-2xl text-white">
+              <span className="pixel-font text-3xl text-white">
                 {user?.wins || 0}
               </span>
             </div>
             <div className="flex flex-col items-center gap-2 p-4 bg-slate-800/40 rounded-lg">
-              <Users className="w-6 h-6 text-blue-400" strokeWidth={2} />
-              <span className="pixel-font text-xs text-slate-400">Online</span>
-              <span className="pixel-font text-2xl text-white">127</span>
+              <Users className="w-7 h-7 text-blue-400" strokeWidth={2} />
+              <span className="pixel-font text-sm text-slate-400">Online</span>
+              <span className="pixel-font text-3xl text-white">127</span>
             </div>
             <div className="flex flex-col items-center gap-2 p-4 bg-slate-800/40 rounded-lg">
-              <Zap className="w-6 h-6 text-amber-400" strokeWidth={2} />
-              <span className="pixel-font text-xs text-slate-400">Rating</span>
-              <span className="pixel-font text-2xl text-white">
+              <Zap className="w-7 h-7 text-amber-400" strokeWidth={2} />
+              <span className="pixel-font text-sm text-slate-400">Rating</span>
+              <span className="pixel-font text-3xl text-white">
                 {user?.rating || 1000}
               </span>
             </div>
           </div>
 
           {/* Main Action Area */}
-          <div className="p-5">
+          <div className="p-8">
             {!isSearching ? (
-              <div className="flex flex-col items-center gap-4">
+              <div className="flex flex-col items-center gap-5">
                 <button
                   onClick={handleFindMatch}
-                  className="group relative w-full max-w-md bg-linear-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold py-4 px-6 rounded-xl transition-all duration-200 hover:scale-105 active:scale-95"
+                  className="group relative w-full bg-linear-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold py-5 px-8 rounded-xl transition-all duration-200 hover:scale-105 active:scale-95"
                 >
                   <div className="flex items-center justify-center gap-3">
-                    <Swords className="w-6 h-6" strokeWidth={2.5} />
-                    <span className="pixel-font text-lg">Find Match</span>
+                    <Swords className="w-7 h-7" strokeWidth={2.5} />
+                    <span className="pixel-font text-xl">Find Match</span>
                   </div>
                   <div className="absolute inset-0 rounded-xl bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
                 </button>
 
-                <div className="text-center space-y-1">
-                  <p className="text-slate-400 text-[6px] pixel-font">
+                <div className="text-center space-y-2">
+                  <p className="text-slate-400 text-sm pixel-font">
                     Click to join the matchmaking queue
                   </p>
-                  <p className="text-slate-500 text-[5px] pixel-font">
+                  <p className="text-slate-500 text-xs pixel-font">
                     You'll be matched with a player of similar rating
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-4">
+              <div className="flex flex-col items-center gap-6">
                 {/* Searching Animation */}
                 <div className="relative">
-                  <div className="w-20 h-20 border-4 border-slate-700 border-t-emerald-500 rounded-full animate-spin"></div>
+                  <div className="w-24 h-24 border-4 border-slate-700 border-t-emerald-500 rounded-full animate-spin"></div>
                   <div className="absolute inset-0 flex items-center justify-center">
                     <Clock
-                      className="w-8 h-8 text-emerald-400"
+                      className="w-10 h-10 text-emerald-400"
                       strokeWidth={2}
                     />
                   </div>
                 </div>
 
-                <div className="text-center space-y-2">
-                  <h3 className="pixel-font text-lg text-white">
+                <div className="text-center space-y-3">
+                  <h3 className="pixel-font text-xl text-white">
                     Searching for opponent...
                   </h3>
-                  <p className="pixel-font text-emerald-400 text-xl">
+                  <p className="pixel-font text-emerald-400 text-2xl">
                     {formatTime(searchTime)}
                   </p>
-                  <p className="text-slate-400 text-xs font-mono">
+                  <p className="text-slate-400 text-sm pixel-font">
                     Finding the perfect match for you
                   </p>
                 </div>
 
                 <button
                   onClick={handleCancelSearch}
-                  className="w-full max-w-md bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-6 rounded-xl transition-all duration-200"
+                  className="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-4 px-8 rounded-xl transition-all duration-200"
                 >
-                  <span className="pixel-font">Cancel Search</span>
+                  <span className="pixel-font text-lg">Cancel Search</span>
                 </button>
               </div>
             )}
-          </div>
-
-          {/* Info Footer */}
-          <div className="px-4 py-3 bg-slate-800/40 border-t border-slate-700/50">
-            <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
-              <span>Average wait time: 30s</span>
-              <span>Fair matching</span>
-            </div>
           </div>
         </div>
       </div>
