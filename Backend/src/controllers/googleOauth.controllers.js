@@ -1,4 +1,5 @@
 import User from "../models/user.models.js";
+import mongoose from "mongoose";
 import { v2 as cloudinary } from "cloudinary";
 import {
   generateAccessToken,
@@ -25,21 +26,36 @@ export const googleCallback = async (req, res) => {
     if (!user) {
       let avatarUrl = avatar; // Default to original Google URL
 
-      if (avatar) {
-        // upload avatar to cloudinary
-        const uploadResult = await cloudinary.uploader.upload(avatar, {
-          folder: "user_avatars",
-          public_id: `avatar_${googleId}`,
-          overwrite: true,
-        });
-        avatarUrl = uploadResult.secure_url; // Update if upload succeeds
+      if (avatar && process.env.CLOUDINARY_API_KEY) {
+        try {
+          // upload avatar to cloudinary
+          const uploadResult = await cloudinary.uploader.upload(avatar, {
+            folder: "user_avatars",
+            public_id: `avatar_${googleId}`,
+            overwrite: true,
+          });
+          avatarUrl = uploadResult.secure_url; // Update if upload succeeds
+        } catch (uploadError) {
+          console.error("Cloudinary upload failed, using google avatar:", uploadError);
+        }
       }
 
+      // Pre-generate ID to create token before user creation (required by schema)
+      const newUserId = new mongoose.Types.ObjectId();
+      const newRefreshToken = generateRefreshToken(newUserId);
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 7); // Match 7d expiry
+
       user = await User.create({
+        _id: newUserId,
         googleId: googleId,
         fullName: fullName,
         email: email,
         avatarUrl: avatarUrl,
+        refreshToken: {
+          token: newRefreshToken,
+          expiresAt: expiresAt,
+        },
       });
     }
 
@@ -65,6 +81,6 @@ export const googleCallback = async (req, res) => {
     ); // here not sending json response but redirecting to frontend with access token in query params
   } catch (error) {
     console.error("OAuth callback error:", error);
-    res.redirect(`${process.env.FRONTEND_URL}/login?error=auth_failed`);
+    res.redirect(`${process.env.FRONTEND_URL}/auth?error=auth_failed`);
   }
 };

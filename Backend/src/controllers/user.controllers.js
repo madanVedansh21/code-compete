@@ -78,7 +78,7 @@ export const getUserObject = async (req, res) => {
   try {
     const userId = req.userId;
     const user = await User.findById(userId).select(
-      "-googleId _id fullName email rating avatarUrl friends createdAt updatedAt", // will not send back _id and googleId
+      "-googleId -updatedAt" // Only exclude fields we don't want. Mongoose includes everything else by default.
     );
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -99,7 +99,7 @@ export const getFriendList = async (req, res) => {
     const userId = req.userId;
 
     const user = await User.findById(userId)
-      .populate("friends", "_id -googleId fullName -email rating avatarUrl")
+      .populate("friends", "fullName rating avatarUrl") // Only valid inclusion fields
       .select("friends");
 
     if (!user) {

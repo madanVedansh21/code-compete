@@ -34,12 +34,33 @@ export function AuthProvider({ children }) {
       const token = localStorage.getItem("token");
 
       if (token) {
-        const decoded = jwtDecode(token);
-        const now = Date.now() / 1000; // seconds
-        if (decoded.exp && decoded.exp > now) {
-          // Token is valid, user is logged in
-        } else {
-          // Token expired, remove it
+        try {
+          const decoded = jwtDecode(token);
+          const now = Date.now() / 1000;
+
+          if (decoded.exp && decoded.exp > now) {
+            // Token is valid, fetch user details
+            // Use VITE_BACKEND_URL from env or fallback
+            const apiBaseUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+
+            const response = await fetch(`${apiBaseUrl}/api/user/getuser`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (response.ok) {
+              const userObj = await response.json();
+              setUser(userObj);
+            } else {
+              // Token might be valid format but invalid on server (e.g. user deleted)
+              console.error("Token valid but user fetch failed");
+              localStorage.removeItem("token");
+            }
+          } else {
+            // Token expired
+            localStorage.removeItem("token");
+          }
+        } catch (error) {
+          console.error("Auth initialization error:", error);
           localStorage.removeItem("token");
         }
       }
