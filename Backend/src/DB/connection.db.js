@@ -4,11 +4,7 @@ import "dotenv/config";
 const connectDB = async () => {
   try {
     const connectionInstance = await mongoose.connect(
-      `${process.env.MONGO_URI}/${process.env.DB_NAME}`,
-      {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-      }
+      `${process.env.MONGODB_URI}/${process.env.DB_NAME}`
     );
 
     // for easy debugging
