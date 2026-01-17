@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import Streak from "./Streak";
+import SearchBar from "./search-bar";
 
 export default function TopBarUserP() {
   const { user } = useAuth();
@@ -18,7 +19,7 @@ export default function TopBarUserP() {
   };
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3 bg-[#2a2a2e] border-b border-slate-700/50">
+    <div className="flex items-center justify-between gap-4 px-4 py-3 bg-[#2a2a2e] border-b border-slate-700/50">
       <div className="flex items-center gap-3">
         <button
           onClick={handleProfileClick}
@@ -43,10 +44,13 @@ export default function TopBarUserP() {
             </span>
           </div>
         </button>
-
-        {/* Streak Display */}
-        <Streak />
       </div>
+
+      {/* Search Bar - Centered with flex-1 */}
+      <SearchBar />
+
+      {/* Streak Display - Right side */}
+      <Streak />
     </div>
   );
 }

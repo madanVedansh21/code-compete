@@ -9,7 +9,7 @@ app.use(
   cors({
     origin: process.env.CORS_ORIGIN,
     credentials: true,
-  })
+  }),
 );
 
 // some initial middlewares setups
@@ -25,5 +25,6 @@ import authRoutes from "./routes/auth.routes.js";
 app.use("/auth", authRoutes);
 import userRoutes from "./routes/user.routes.js";
 app.use("/api/user", userRoutes);
-
+import matchRoutes from "./routes/match.routes.js";
+app.use("/api/match", matchRoutes);
 export default app;

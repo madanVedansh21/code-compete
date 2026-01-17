@@ -6,6 +6,8 @@ import {
   updateUserImageUrl,
   getStreakCount,
   getFriendList,
+  handleUserQuerySearch,
+  getUserByParamId,
 } from "../controllers/user.controllers.js";
 const router = express.Router();
 
@@ -16,4 +18,6 @@ router.get("/getUserforFrontend", verifyJWT, getUserObject); // for the frontend
 router.post("/updateImgUrl", verifyJWT, updateUserImageUrl); // to update the user image url
 router.get("/:id/streak", verifyJWT, getStreakCount); // to get the streak count for a user
 router.get("/friendlist", verifyJWT, getFriendList); // to get the friend list of the user
+router.get("/searchUser", verifyJWT, handleUserQuerySearch); // to search users by query
+router.get("/getuser/:id", verifyJWT, getUserByParamId); // to get a friend user object by id
 export default router;
