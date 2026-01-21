@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -17,6 +18,8 @@ app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(cookieParser());
 app.use(passport.initialize());
+
+import "./auth/google.strategy.auth.js";
 
 // for the cronjobs
 import "./cronjobs/ratingGraph.cronjobs.js";

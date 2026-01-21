@@ -13,6 +13,6 @@ passport.use(
       // NOT creating user or JWT here
       // Just passing the profile forward
       return done(null, profile);
-    }
-  )
+    },
+  ),
 );
