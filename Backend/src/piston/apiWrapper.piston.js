@@ -1,4 +1,4 @@
-import testCasesArray from "../data/testcases.json" assert { type: "json" };
+import testCasesArray from "../data/testcases.json" with { type: "json" };
 
 const PISTON_URL = "https://emkc.org/api/v2/piston/execute";
 
@@ -88,7 +88,7 @@ export async function executeCode(language, version, code, stdin = "") {
 export async function runTestCases(
   userCode,
   language = "cpp",
-  version = "10.2.0"
+  version = "10.2.0",
 ) {
   try {
     // Hardcoded for Add Two Numbers (questionId: 2)
@@ -96,7 +96,7 @@ export async function runTestCases(
 
     // Get test cases for the question
     const questionData = testCasesArray.find(
-      (q) => q.questionId === questionId
+      (q) => q.questionId === questionId,
     );
 
     if (
@@ -126,7 +126,7 @@ export async function runTestCases(
           language,
           version,
           completeCode,
-          testCase.stdin
+          testCase.stdin,
         );
 
         // Get the output and trim whitespace

@@ -10,15 +10,15 @@ const Main1v1 = () => {
   const [socket, setSocket] = useState(null);
   const [searchTime, setSearchTime] = useState(0);
 
-  // Connect to WebSocket on mount
-  useEffect(() => {
-    if (!user) return;
+  // Connect to WebSocket only when needed
+  const connectWebSocket = () => {
+    if (socket) return; // Already connected
 
     // Connect to WebSocket server
-    const ws = new WebSocket("ws://localhost:3000"); // Adjust port as needed
+    const ws = new WebSocket("ws://localhost:8000"); // Backend WebSocket port
 
     ws.onopen = () => {
-      console.log("WebSocket connected");
+      console.log("WebSocket connected for matchmaking");
     };
 
     ws.onmessage = (event) => {
@@ -39,16 +39,21 @@ const Main1v1 = () => {
 
     ws.onclose = () => {
       console.log("WebSocket disconnected");
+      setSocket(null); // Reset socket state when disconnected
     };
 
     setSocket(ws);
+  };
 
+  // Cleanup WebSocket on unmount
+  useEffect(() => {
     return () => {
-      if (ws) {
-        ws.close();
+      if (socket) {
+        socket.close();
+        setSocket(null);
       }
     };
-  }, [user]);
+  }, [socket]);
 
   // Search timer
   useEffect(() => {
@@ -67,8 +72,18 @@ const Main1v1 = () => {
   }, [isSearching]);
 
   const handleFindMatch = () => {
+    // Connect to WebSocket if not already connected
     if (!socket || socket.readyState !== WebSocket.OPEN) {
-      console.error("WebSocket not connected");
+      connectWebSocket();
+      // Wait a moment for connection to establish
+      setTimeout(() => {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          setIsSearching(true);
+          socket.send(JSON.stringify({ type: "queue:join" }));
+        } else {
+          console.error("Failed to establish WebSocket connection");
+        }
+      }, 500);
       return;
     }
 

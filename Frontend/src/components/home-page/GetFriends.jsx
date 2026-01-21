@@ -12,11 +12,19 @@ export default function GetFriends() {
     const fetchFriends = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`/api/user/friendlist`, {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          throw new Error("No authentication token found");
+        }
+
+        const baseUrl =
+          import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+        console.log("sending request to fetch the user ");
+        const response = await fetch(`${baseUrl}/api/user/friendlist`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${user.token}`,
+            Authorization: `Bearer ${token}`,
           },
         });
 
@@ -34,10 +42,10 @@ export default function GetFriends() {
       }
     };
 
-    if (user?.token) {
+    if (user) {
       fetchFriends();
     }
-  }, [user?.token]);
+  }, [user]);
 
   const handleImageError = (e) => {
     e.target.src = "/profile.png";
@@ -81,7 +89,7 @@ export default function GetFriends() {
         </span>
       </div>
 
-      <div className="space-y-3 overflow-y-auto max-h-[calc(100vh-200px)]">
+      <div className="space-y-3 overflow-hidden">
         {friends.length === 0 ? (
           <div className="text-center py-12">
             <Users
@@ -99,7 +107,7 @@ export default function GetFriends() {
           friends.map((friend) => (
             <div
               key={friend._id}
-              className="flex items-center gap-3 p-3 bg-slate-800/40 rounded-lg hover:bg-slate-800/60 transition-colors duration-200"
+              className="flex items-center gap-3 p-3 bg-slate-800/40 rounded-lg hover:bg-slate-800/60 transition-colors duration-200 border border-transparent"
             >
               {/* Avatar */}
               <div className="w-12 h-12 shrink-0">

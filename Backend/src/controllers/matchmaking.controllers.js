@@ -1,6 +1,6 @@
 // contains controllers for matchmaking , like geting a question geting testcases and shit
-import questionsArray from "../data/questions.json" assert { type: "json" }; // this assert is to tell the node modules that you are importing a json file
-import testCasesArray from "../data/testcases.json" assert { type: "json" };
+import questionsArray from "../data/questions.json" with { type: "json" }; // this with is to tell the node modules that you are importing a json file
+import testCasesArray from "../data/testcases.json" with { type: "json" };
 import Match from "../models/matches.models.js";
 import RatingSnapshot from "../models/ratings.models.js";
 import User from "../models/user.models.js";

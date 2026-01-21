@@ -16,7 +16,9 @@ export default function AuthCallback() {
       if (token) {
         try {
           console.log("Token received from URL:", token);
+          // Store token in both localStorage and cookie
           localStorage.setItem("token", token);
+          document.cookie = `token=${token}; path=/; secure=${location.protocol === "https:"}; samesite=strict`;
           const apiBaseUrl =
             import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
           console.log("Fetching user from:", `${apiBaseUrl}/api/user/getuser`);

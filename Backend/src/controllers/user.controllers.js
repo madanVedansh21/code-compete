@@ -71,7 +71,6 @@ export const getUserMatchesPerDay = async (req, res) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
-
 // controller for to get the ratings user object for a particular user id
 export const getUserObject = async (req, res) => {
   // the verifyJwt middleware will provide the user id in req.userId
@@ -97,7 +96,7 @@ export const getFriendList = async (req, res) => {
     const userId = req.userId;
 
     const user = await User.findById(userId)
-      .populate("friends", "_id -googleId fullName -email rating avatarUrl")
+      .populate("friends", "-googleId")
       .select("friends");
 
     if (!user) {

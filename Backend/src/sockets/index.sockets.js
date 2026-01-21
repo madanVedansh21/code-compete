@@ -7,7 +7,7 @@ import { setPresence, removePresence } from "../redis/presence.redis.js";
 export function setupSockets(server) {
   const io = new Server(server, {
     cors: {
-      origin: "http://localhost:5173", // change in production
+      origin: process.env.FRONTEND_URL || "http://localhost:5174", // Updated to match frontend port
       credentials: true, // allow cookies
     },
   });
@@ -27,7 +27,7 @@ export function setupSockets(server) {
       const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
 
       // 3. Attach userId and user info to socket
-      socket.userId = decoded._id;
+      socket.userId = decoded.userId;
       socket.user = decoded;
 
       console.log(` User connected WS: ${socket.userId} (${socket.id})`);
