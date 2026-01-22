@@ -12,10 +12,8 @@ export default function TopBarUserP() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const handleProfileClick = () => {
-    // Toggle dropdown or navigate to profile
-    setIsDropdownOpen(!isDropdownOpen);
-    // Uncomment when profile page is ready:
-    // navigate('/profile');
+    // Navigate to profile page
+    navigate("/profile");
   };
 
   return (

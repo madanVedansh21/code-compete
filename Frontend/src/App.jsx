@@ -4,6 +4,7 @@ import HomePage from "./pages/HomePage.jsx";
 import AuthCallback from "./pages/AuthCallback.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import GetFriends from "./components/home-page/GetFriends.jsx";
+import UserProfile from "./pages/UserProfile.jsx";
 function App() {
   return (
     <Router>
@@ -22,6 +23,14 @@ function App() {
           element={
             <ProtectedRoute>
               <HomePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <UserProfile />
             </ProtectedRoute>
           }
         />

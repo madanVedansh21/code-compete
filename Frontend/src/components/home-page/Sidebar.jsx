@@ -70,9 +70,6 @@ export default function Sidebar() {
               to="/profile"
               className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-slate-700/30 flex-1 min-w-0"
             >
-              <div className="w-7 h-7 bg-slate-600 rounded-full flex items-center justify-center shrink-0">
-                <User className="w-4 h-4 text-slate-300" strokeWidth={2} />
-              </div>
               <span className="pixel-font text-xs truncate">
                 {user?.fullName || "Guest"}
               </span>
