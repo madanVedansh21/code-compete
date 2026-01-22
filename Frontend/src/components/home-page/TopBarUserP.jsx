@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import Streak from "./Streak";
 import SearchBar from "./search-bar";
+import LogoutButton from "./LogoutButton";
 
 export default function TopBarUserP() {
   const { user } = useAuth();
@@ -47,8 +48,11 @@ export default function TopBarUserP() {
       {/* Search Bar - Centered with flex-1 */}
       <SearchBar />
 
-      {/* Streak Display - Right side */}
-      <Streak />
+      {/* Right side - Streak and Logout */}
+      <div className="flex items-center gap-3">
+        <Streak />
+        <LogoutButton />
+      </div>
     </div>
   );
 }

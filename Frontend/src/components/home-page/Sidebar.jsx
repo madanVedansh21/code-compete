@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import LogoutButton from "./LogoutButton";
 import {
   Code2,
   Trophy,
@@ -60,6 +61,10 @@ export default function Sidebar() {
         </nav>
 
         <div className="border-t border-slate-700/50 p-3">
+          <div className="mb-3">
+            <LogoutButton />
+          </div>
+
           <button className="w-full flex items-center gap-2 px-3 py-2 mb-3 rounded text-slate-300 hover:bg-slate-700/30">
             <Search className="w-5 h-5" strokeWidth={2} />
             <span className="pixel-font text-sm">Search</span>
