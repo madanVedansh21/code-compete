@@ -37,13 +37,37 @@ export function AuthProvider({ children }) {
         const decoded = jwtDecode(token);
         const now = Date.now() / 1000; // seconds
         if (decoded.exp && decoded.exp > now) {
-          // Token is valid, user is logged in
+          // Token is valid, fetch user from backend
+          try {
+            const baseUrl =
+              import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+            const res = await fetch(`${baseUrl}/api/user/getuser`, {
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.success && data.data) {
+                setUser(data.data);
+              } else {
+                setUser(null);
+              }
+            } else {
+              setUser(null);
+            }
+          } catch (err) {
+            setUser(null);
+          }
         } else {
           // Token expired, remove it
           localStorage.removeItem("token");
+          setUser(null);
         }
+      } else {
+        setUser(null);
       }
-
       setLoading(false);
     };
 
@@ -65,4 +89,20 @@ export function useAuth() {
     throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
+}
+
+export function AuthCallback() {
+  const navigate = useNavigate();
+  const { setUser } = useAuth();
+
+  useEffect(() => {
+    // ...fetch token from URL or backend...
+    // localStorage.setItem("token", token);
+    // setUser(user); // optional, AuthContext will fetch user anyway
+
+    // Redirect to home page after login
+    navigate("/dashboard"); // or "/dashboard"
+  }, [navigate, setUser]);
+
+  return <div>Logging you in...</div>;
 }

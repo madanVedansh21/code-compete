@@ -36,7 +36,7 @@ export const googleCallback = async (req, res) => {
           avatarUrl = uploadResult.secure_url; // Update if upload succeeds
         } catch (cloudinaryError) {
           console.warn(
-            "⚠️  Cloudinary upload failed, using original avatar URL",
+            " Cloudinary upload failed, using original avatar URL",
           );
           // Keep the original Google avatar URL as fallback
         }

@@ -8,7 +8,7 @@ export default function TopBarUserP() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const userProfileImgUrl = user?.avatarUrl || "/default-profile.png";
-  const userName = user?.username || "Guest User";
+  const userName = user?.fullName || "Guest User";
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const handleProfileClick = () => {

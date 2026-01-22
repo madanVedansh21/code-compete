@@ -15,7 +15,7 @@ export default function AuthCallback() {
 
       if (token) {
         try {
-          console.log("Token received from URL:", token);
+          // console.log("Token received from URL:", token); // working till here
           // Store token in both localStorage and cookie
           localStorage.setItem("token", token);
           document.cookie = `token=${token}; path=/; secure=${location.protocol === "https:"}; samesite=strict`;
@@ -34,7 +34,11 @@ export default function AuthCallback() {
           }
           const userObj = await response.json();
           console.log("User fetched successfully:", userObj);
-          setUser(userObj);
+          if (userObj.success && userObj.data) {
+            setUser(userObj.data);
+          } else {
+            setUser(null);
+          }
           setLoading(false);
           navigate("/dashboard");
         } catch (err) {

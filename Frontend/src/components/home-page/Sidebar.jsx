@@ -14,6 +14,7 @@ import {
 
 export default function Sidebar() {
   const { user } = useAuth();
+  console.log("has the user come talking from sidebar ", user);
   const location = useLocation();
 
   const navItems = [
@@ -73,7 +74,7 @@ export default function Sidebar() {
                 <User className="w-4 h-4 text-slate-300" strokeWidth={2} />
               </div>
               <span className="pixel-font text-xs truncate">
-                {user?.username || "Guest"}
+                {user?.fullName || "Guest"}
               </span>
             </Link>
 
