@@ -63,16 +63,13 @@ export default function MiniLeaderboard() {
   }
 
   return (
-    <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6 h-full flex flex-col">
+    <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
       <div className="flex items-center gap-2 mb-4">
-        <Crown
-          className="w-5 h-5 text-amber-400 shrink-0"
-          strokeWidth={2}
-        />
+        <Crown className="w-5 h-5 text-amber-400 shrink-0" strokeWidth={2} />
         <h2 className="code-font text-sm text-white flex-1">Top Players</h2>
       </div>
 
-      <div className="space-y-2 flex-1 overflow-y-auto pr-2 custom-scrollbar">
+      <div className="space-y-2">
         {topPlayers.map((player, index) => (
           <div
             key={player.id}
@@ -150,7 +147,7 @@ export default function MiniLeaderboard() {
       </div>
 
       {/* View Full Leaderboard Link */}
-      <button className="w-full mt-4 py-2 bg-slate-800/40 hover:bg-slate-800/60 border border-slate-700/50 rounded-lg pixel-font text-[10px] text-slate-300 transition-all">
+      <button className="w-full mt-4 py-2 bg-slate-800/40 hover:bg-slate-800/60 border border-slate-700/50 rounded-lg code-font text-xs text-slate-300 transition-all">
         View Full Leaderboard
       </button>
     </div>

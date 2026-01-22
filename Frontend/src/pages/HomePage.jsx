@@ -30,9 +30,6 @@ const HomePage = () => {
                 <MiniLeaderboard />
               </div>
             </div>
-
-            {/* Bottom Row - Full Width */}
-            <div className="w-full"></div>
           </div>
         </div>
       </div>
