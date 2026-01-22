@@ -19,7 +19,7 @@ export default function GetFriends() {
 
         const baseUrl =
           import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
-        console.log("sending request to fetch the user ");
+        // console.log("sending request to fetch the user ");
         const response = await fetch(`${baseUrl}/api/user/friendlist`, {
           method: "GET",
           headers: {

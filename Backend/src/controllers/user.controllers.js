@@ -253,24 +253,67 @@ export const getUserMatchesHistory = async (req, res) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 6;
     const skip = (page - 1) * limit;
+
+    console.log(
+      "Fetching matches for user:",
+      userId,
+      "page:",
+      page,
+      "limit:",
+      limit,
+    );
+
     const matches = await Match.find({
       $or: [
         { player1: new mongoose.Types.ObjectId(userId) },
         { player2: new mongoose.Types.ObjectId(userId) },
       ],
     })
+      .populate("player1", "fullName avatarUrl rating")
+      .populate("player2", "fullName avatarUrl rating")
       .sort({ playedAt: -1 })
       .skip(skip)
       .limit(limit);
+
     const totalMatches = await Match.countDocuments({
       $or: [
         { player1: new mongoose.Types.ObjectId(userId) },
         { player2: new mongoose.Types.ObjectId(userId) },
       ],
     });
+
+    // Transform matches to include opponent info and result
+    const transformedMatches = matches.map((match) => {
+      const isPlayer1 = match.player1._id.toString() === userId;
+      const opponent = isPlayer1 ? match.player2 : match.player1;
+
+      let result = "draw";
+      if (match.winner) {
+        result = match.winner.toString() === userId ? "win" : "loss";
+      }
+
+      return {
+        id: match._id,
+        opponentName: opponent.fullName,
+        opponentAvatar: opponent.avatarUrl,
+        opponentRating: opponent.rating,
+        result: result,
+        problemTitle: match.problemTitle || "Problem N/A",
+        date: match.playedAt,
+        playedAt: match.playedAt,
+      };
+    });
+
+    console.log(
+      "Found matches:",
+      transformedMatches.length,
+      "Total:",
+      totalMatches,
+    );
+
     return res.status(200).json({
       success: true,
-      matches: matches,
+      matches: transformedMatches,
       total: totalMatches,
     });
   } catch (error) {

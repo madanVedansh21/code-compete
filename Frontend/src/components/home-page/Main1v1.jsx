@@ -148,61 +148,49 @@ const Main1v1 = () => {
 
           {/* Main Action Area */}
           <div className="p-8">
-            {!isSearching ? (
-              <div className="flex flex-col items-center gap-5">
-                <button
-                  onClick={handleFindMatch}
-                  className="group relative w-full bg-linear-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold py-5 px-8 rounded-xl transition-all duration-200 hover:scale-105 active:scale-95"
-                >
-                  <div className="flex items-center justify-center gap-3">
-                    <Swords className="w-7 h-7" strokeWidth={2.5} />
-                    <span className="pixel-font text-xl">Find Match</span>
-                  </div>
-                  <div className="absolute inset-0 rounded-xl bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
-                </button>
-
-                <div className="text-center space-y-2">
-                  <p className="text-slate-400 text-sm pixel-font">
-                    Click to join the matchmaking queue
-                  </p>
-                  <p className="text-slate-500 text-xs pixel-font">
-                    You'll be matched with a player of similar rating
-                  </p>
+            <div className="flex flex-col items-center gap-5">
+              <button
+                onClick={handleFindMatch}
+                className="group relative w-full bg-linear-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold py-5 px-8 rounded-xl transition-all duration-300 overflow-hidden"
+              >
+                <div className="flex items-center justify-center gap-3 relative z-10">
+                  <Swords className="w-7 h-7" strokeWidth={2.5} />
+                  <span className="pixel-font text-xl">
+                    {isSearching ? "Searching..." : "Find Match"}
+                  </span>
                 </div>
+
+                {/* Glassy shine effect */}
+                <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/30 to-transparent transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out"></div>
+
+                {/* Glass morphism overlay */}
+                <div className="absolute inset-0 rounded-xl bg-white/10 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-300"></div>
+
+                {/* Subtle border glow */}
+                <div className="absolute inset-0 rounded-xl border border-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              </button>
+
+              <div className="text-center space-y-2">
+                <p className="text-slate-400 text-sm pixel-font">
+                  {isSearching
+                    ? `Searching for ${formatTime(searchTime)}...`
+                    : "Click to join the matchmaking queue"}
+                </p>
+                <p className="text-slate-500 text-xs pixel-font">
+                  {isSearching
+                    ? "Finding the perfect match for you"
+                    : "You'll be matched with a player of similar rating"}
+                </p>
+                {isSearching && (
+                  <button
+                    onClick={handleCancelSearch}
+                    className="mt-4 px-6 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-all duration-200 text-sm pixel-font"
+                  >
+                    Cancel Search
+                  </button>
+                )}
               </div>
-            ) : (
-              <div className="flex flex-col items-center gap-6">
-                {/* Searching Animation */}
-                <div className="relative">
-                  <div className="w-24 h-24 border-4 border-slate-700 border-t-emerald-500 rounded-full animate-spin"></div>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Clock
-                      className="w-10 h-10 text-emerald-400"
-                      strokeWidth={2}
-                    />
-                  </div>
-                </div>
-
-                <div className="text-center space-y-3">
-                  <h3 className="pixel-font text-xl text-white">
-                    Searching for opponent...
-                  </h3>
-                  <p className="pixel-font text-emerald-400 text-2xl">
-                    {formatTime(searchTime)}
-                  </p>
-                  <p className="text-slate-400 text-sm pixel-font">
-                    Finding the perfect match for you
-                  </p>
-                </div>
-
-                <button
-                  onClick={handleCancelSearch}
-                  className="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-4 px-8 rounded-xl transition-all duration-200"
-                >
-                  <span className="pixel-font text-lg">Cancel Search</span>
-                </button>
-              </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

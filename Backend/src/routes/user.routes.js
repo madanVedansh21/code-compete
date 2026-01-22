@@ -8,6 +8,8 @@ import {
   getFriendList,
   handleUserQuerySearch,
   getUserByParamId,
+  getUserMatchesPerDay,
+  getUserMatchesHistory,
 } from "../controllers/user.controllers.js";
 const router = express.Router();
 
@@ -20,4 +22,6 @@ router.get("/:id/streak", verifyJWT, getStreakCount); // to get the streak count
 router.get("/friendlist", verifyJWT, getFriendList); // to get the friend list of the user
 router.get("/searchUser", verifyJWT, handleUserQuerySearch); // to search users by query
 router.get("/getuser/:id", verifyJWT, getUserByParamId); // to get a friend user object by id
+router.get("/getDailyMatches", verifyJWT, getUserMatchesPerDay); // to get daily matches
+router.get("/getMatchesHistory", verifyJWT, getUserMatchesHistory); // to get match history with pagination
 export default router;
