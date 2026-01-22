@@ -25,14 +25,21 @@ export const googleCallback = async (req, res) => {
     if (!user) {
       let avatarUrl = avatar; // Default to original Google URL
 
-      if (avatar) {
-        // upload avatar to cloudinary
-        const uploadResult = await cloudinary.uploader.upload(avatar, {
-          folder: "user_avatars",
-          public_id: `avatar_${googleId}`,
-          overwrite: true,
-        });
-        avatarUrl = uploadResult.secure_url; // Update if upload succeeds
+      if (avatar && process.env.CLOUDINARY_API_KEY) {
+        try {
+          // upload avatar to cloudinary
+          const uploadResult = await cloudinary.uploader.upload(avatar, {
+            folder: "user_avatars",
+            public_id: `avatar_${googleId}`,
+            overwrite: true,
+          });
+          avatarUrl = uploadResult.secure_url; // Update if upload succeeds
+        } catch (cloudinaryError) {
+          console.warn(
+            "⚠️  Cloudinary upload failed, using original avatar URL",
+          );
+          // Keep the original Google avatar URL as fallback
+        }
       }
 
       user = await User.create({
@@ -61,7 +68,7 @@ export const googleCallback = async (req, res) => {
 
     //  REDIRECT TO FRONTEND
     res.redirect(
-      `${process.env.FRONTEND_URL}/oauth-success?token=${accessToken}`
+      `${process.env.FRONTEND_URL}/oauth-success?token=${accessToken}`,
     ); // here not sending json response but redirecting to frontend with access token in query params
   } catch (error) {
     console.error("OAuth callback error:", error);

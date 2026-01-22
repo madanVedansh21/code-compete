@@ -254,15 +254,6 @@ export const getUserMatchesHistory = async (req, res) => {
     const limit = parseInt(req.query.limit) || 6;
     const skip = (page - 1) * limit;
 
-    console.log(
-      "Fetching matches for user:",
-      userId,
-      "page:",
-      page,
-      "limit:",
-      limit,
-    );
-
     const matches = await Match.find({
       $or: [
         { player1: new mongoose.Types.ObjectId(userId) },
@@ -304,13 +295,6 @@ export const getUserMatchesHistory = async (req, res) => {
       };
     });
 
-    console.log(
-      "Found matches:",
-      transformedMatches.length,
-      "Total:",
-      totalMatches,
-    );
-
     return res.status(200).json({
       success: true,
       matches: transformedMatches,
@@ -337,6 +321,54 @@ export const getUserByParamId = async (req, res) => {
     });
   } catch (error) {
     console.error("Error in getUserByParamId:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+// Update user's lastSeenAt timestamp
+export const updateLastSeen = async (req, res, next) => {
+  try {
+    if (req.userId) {
+      await User.findByIdAndUpdate(req.userId, {
+        lastSeenAt: new Date(),
+      });
+    }
+  } catch (error) {
+    console.error("Error updating lastSeenAt:", error);
+  }
+  next();
+};
+
+// Get online friends (friends seen within last 5 minutes)
+export const getOnlineFriends = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const ONLINE_THRESHOLD = 5 * 60 * 1000; // 5 minutes in milliseconds
+
+    // Get user with friends
+    const user = await User.findById(userId)
+      .populate("friends", "fullName email rating avatarUrl lastSeenAt")
+      .select("friends");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Filter friends who are online (seen within threshold)
+    const now = new Date();
+    const onlineFriends = user.friends.filter((friend) => {
+      if (!friend.lastSeenAt) return false;
+      const timeSinceLastSeen = now - new Date(friend.lastSeenAt);
+      return timeSinceLastSeen < ONLINE_THRESHOLD;
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: onlineFriends,
+      count: onlineFriends.length,
+    });
+  } catch (error) {
+    console.error("Error in getOnlineFriends:", error);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };

@@ -18,9 +18,9 @@ export default function Sidebar() {
 
   const navItems = [
     { icon: Trophy, label: "Leaderboard", path: "/leaderboard" },
+    { icon: Users, label: "Friends", path: "/friends" },
     { icon: Code2, label: "1v1 Duel", path: "/duel" },
     { icon: History, label: "History", path: "/history" },
-    { icon: Users, label: "Community", path: "/community" },
   ];
 
   return (

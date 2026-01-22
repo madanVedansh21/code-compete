@@ -88,19 +88,19 @@ export default function MatchesHistory() {
   };
 
   return (
-    <div className="bg-slate-800/40 border border-slate-700/50 rounded-lg p-4 backdrop-blur-sm">
+    <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
       {/* Header */}
       <div className="flex items-center gap-2 mb-4">
         <Swords className="w-5 h-5 text-emerald-500" strokeWidth={2} />
-        <h2 className="pixel-font text-sm text-slate-200 font-semibold">
+        <h2 className="code-font text-sm text-white font-semibold">
           Daily Match History
         </h2>
       </div>
 
       {/* Matches List */}
-      <div className="space-y-2">
+      <div className="space-y-2 overflow-y-auto pr-2 custom-scrollbar max-h-75">
         {loading ? (
-          <div className="flex items-center justify-center py-12">
+          <div className="flex items-center justify-center py-8">
             <div className="inline-block w-6 h-6 border-2 border-slate-600 border-t-emerald-500 rounded-full animate-spin"></div>
           </div>
         ) : matches.length > 0 ? (
@@ -124,10 +124,10 @@ export default function MatchesHistory() {
                     <Trophy className="w-4 h-4" strokeWidth={2} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="pixel-font text-xs text-slate-200 truncate">
+                    <p className="code-font text-xs text-slate-200 truncate">
                       vs {match.opponentName}
                     </p>
-                    <p className="pixel-font text-[10px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       {match.problemTitle || "Problem N/A"}
                     </p>
                   </div>
@@ -137,7 +137,7 @@ export default function MatchesHistory() {
                 <div className="flex items-center gap-4">
                   <div className="text-right">
                     <p
-                      className={`pixel-font text-xs font-semibold ${
+                      className={`code-font text-xs font-semibold ${
                         match.result === "win"
                           ? "text-emerald-500"
                           : match.result === "loss"
@@ -156,7 +156,7 @@ export default function MatchesHistory() {
                         className="w-3 h-3 text-slate-500"
                         strokeWidth={2}
                       />
-                      <p className="pixel-font text-[10px] text-slate-500">
+                      <p className="text-xs text-slate-500">
                         {formatDate(match.date)}
                       </p>
                     </div>
@@ -166,15 +166,15 @@ export default function MatchesHistory() {
             </div>
           ))
         ) : (
-          <div className="text-center py-12">
+          <div className="text-center py-6">
             <Swords
-              className="w-12 h-12 text-slate-600 mx-auto mb-3"
+              className="w-10 h-10 text-slate-600 mx-auto mb-2"
               strokeWidth={1.5}
             />
-            <p className="pixel-font text-xs text-slate-400">
+            <p className="code-font text-sm text-slate-400">
               No matches played till now
             </p>
-            <p className="pixel-font text-[10px] text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Play now to see your match history here
             </p>
           </div>
@@ -186,13 +186,9 @@ export default function MatchesHistory() {
         <div className="mt-4 pt-4 border-t border-slate-700/50">
           <button
             onClick={() => navigate("/match-history")}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-700/30 border border-slate-700/50 rounded-lg pixel-font text-xs text-slate-300 hover:bg-slate-700/50 transition-colors group"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-700/30 border border-slate-700/50 rounded-lg code-font text-xs text-slate-300 hover:bg-slate-700/50 transition-colors group"
           >
             View All Matches ({totalMatches})
-            <ArrowRight
-              className="w-3 h-3 group-hover:translate-x-1 transition-transform"
-              strokeWidth={2}
-            />
           </button>
         </div>
       )}

@@ -3,12 +3,20 @@ import LandingPage from "./pages/LandingPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import AuthCallback from "./pages/AuthCallback.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
-
+import GetFriends from "./components/home-page/GetFriends.jsx";
 function App() {
   return (
     <Router>
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route
+          path="/friends"
+          element={
+            <ProtectedRoute>
+              <GetFriends />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/dashboard"
           element={

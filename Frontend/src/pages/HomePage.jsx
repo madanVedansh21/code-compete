@@ -4,8 +4,8 @@ import { Navigate } from "react-router-dom";
 import Sidebar from "../components/home-page/Sidebar";
 import TopBar from "../components/home-page/TopBarUserP";
 import Main1v1 from "../components/home-page/Main1v1";
-import GetFriends from "../components/home-page/GetFriends";
-import DuelFriend from "../components/home-page/duel-Friend";
+import OnlineFriends from "../components/home-page/OnlineFriends";
+import MiniLeaderboard from "../components/home-page/MiniLeaderboard";
 import MatchesHistory from "../components/home-page/Matches-his";
 
 const HomePage = () => {
@@ -15,19 +15,24 @@ const HomePage = () => {
       <div className="ml-56 flex flex-col h-screen">
         <TopBar />
         <div className="flex-1 bg-[#1e1e20] p-6 overflow-y-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Left Column - Takes 2 columns */}
-            <div className="lg:col-span-2">
-              <Main1v1 />
-              <div className="mt-6">
+          <div className="max-w-400 mx-auto space-y-6">
+            {/* Top Row - 2 Columns */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Left Column */}
+              <div className="space-y-6">
+                <Main1v1 />
                 <MatchesHistory />
               </div>
+
+              {/* Right Column */}
+              <div className="space-y-6">
+                <OnlineFriends />
+                <MiniLeaderboard />
+              </div>
             </div>
-            {/* Right Column - Takes 1 column */}
-            <div className="lg:col-span-1 space-y-6">
-              <GetFriends />
-              <DuelFriend />
-            </div>
+
+            {/* Bottom Row - Full Width */}
+            <div className="w-full"></div>
           </div>
         </div>
       </div>

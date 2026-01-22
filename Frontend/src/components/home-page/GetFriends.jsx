@@ -80,7 +80,7 @@ export default function GetFriends() {
   }
 
   return (
-    <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6 h-full">
+    <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6 flex flex-col h-full min-h-[400px]">
       <div className="flex items-center gap-2 mb-4">
         <Users className="w-5 h-5 text-emerald-400" strokeWidth={2} />
         <h2 className="pixel-font text-lg text-white">Friends</h2>
@@ -89,7 +89,7 @@ export default function GetFriends() {
         </span>
       </div>
 
-      <div className="space-y-3 overflow-hidden">
+      <div className="space-y-3 overflow-y-auto flex-1 pr-2 custom-scrollbar">
         {friends.length === 0 ? (
           <div className="text-center py-12">
             <Users

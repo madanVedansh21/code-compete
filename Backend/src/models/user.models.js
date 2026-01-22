@@ -44,10 +44,14 @@ const userSchema = new Schema(
         ref: "User",
       },
     ],
+    lastSeenAt: {
+      type: Date,
+      default: Date.now,
+    },
     refreshToken: {
       token: {
         type: String,
-        required: true,
+        required: false,
       },
       createdAt: {
         type: Date,
@@ -55,11 +59,11 @@ const userSchema = new Schema(
       },
       expiresAt: {
         type: Date,
-        required: true,
+        required: false,
       },
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const User = mongoose.model("User", userSchema);
