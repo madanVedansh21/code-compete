@@ -15,7 +15,6 @@ import {
 
 export default function Sidebar() {
   const { user } = useAuth();
-  console.log("has the user come talking from sidebar ", user);
   const location = useLocation();
 
   const navItems = [

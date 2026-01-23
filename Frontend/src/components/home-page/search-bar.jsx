@@ -33,11 +33,19 @@ export default function SearchBar() {
     setLoading(true);
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/match/searchUser?q=${query}`, {
-          headers: {
-            Authorization: `Bearer ${user?.token}`,
+        const apiBaseUrl =
+          import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+        const token = localStorage.getItem("token");
+
+        const res = await fetch(
+          `${apiBaseUrl}/api/user/searchUser?q=${encodeURIComponent(query)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            credentials: "include",
           },
-        });
+        );
         const data = await res.json();
         setResults(data || []);
       } catch (error) {
@@ -100,7 +108,7 @@ export default function SearchBar() {
             <div className="py-2">
               {results.map((result) => (
                 <button
-                  key={result.id}
+                  key={result._id}
                   className="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-700/30 transition-colors text-left"
                   onClick={() => {
                     // Navigate to user profile or handle selection
@@ -112,7 +120,7 @@ export default function SearchBar() {
                     {result.avatarUrl ? (
                       <img
                         src={result.avatarUrl}
-                        alt={result.username}
+                        alt={result.fullName}
                         className="w-full h-full rounded-full object-cover"
                       />
                     ) : (
@@ -124,7 +132,7 @@ export default function SearchBar() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="pixel-font text-xs text-slate-200 truncate">
-                      {result.username}
+                      {result.fullName}
                     </p>
                     {result.rating && (
                       <p className="pixel-font text-[10px] text-slate-500">

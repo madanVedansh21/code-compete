@@ -1,9 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { Crown, TrendingUp } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export default function MiniLeaderboard() {
   const [topPlayers, setTopPlayers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  const handleViewFullClick = () => {
+    navigate("/leaderboard");
+  };
 
   useEffect(() => {
     const fetchLeaderboardData = async () => {
@@ -91,7 +97,7 @@ export default function MiniLeaderboard() {
       <div className="space-y-2">
         {topPlayers.map((player, index) => (
           <div
-            key={player.id}
+            key={player._id || player.rank}
             className={`flex items-center gap-3 p-3 rounded-lg border transition-all duration-200 ${
               index === 0
                 ? "bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20"
@@ -166,7 +172,10 @@ export default function MiniLeaderboard() {
       </div>
 
       {/* View Full Leaderboard Link */}
-      <button className="w-full mt-4 py-2 bg-slate-800/40 hover:bg-slate-800/60 border border-slate-700/50 rounded-lg code-font text-xs text-slate-300 transition-all">
+      <button
+        onClick={handleViewFullClick}
+        className="w-full mt-4 py-2 bg-slate-800/40 hover:bg-slate-800/60 border border-slate-700/50 rounded-lg code-font text-xs text-slate-300 transition-all"
+      >
         View Full Leaderboard
       </button>
     </div>

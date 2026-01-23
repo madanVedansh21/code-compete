@@ -11,17 +11,17 @@ export default function MatchesHistory() {
   const [totalMatches, setTotalMatches] = useState(0);
 
   useEffect(() => {
-    console.log("useEffect triggered, user changed:", user);
+    // console.log("useEffect triggered, user changed:", user);
     fetchMatches();
   }, [user]);
 
   const fetchMatches = async () => {
-    console.log("fetchMatches called");
-    console.log("do we have user > ", user);
+    // console.log("fetchMatches called");
+    // console.log("do we have user > ", user);
     const token = localStorage.getItem("token");
-    console.log("token from localStorage:", !!token);
-    console.log("user token exists?", !!user?.token);
-    console.log("full user object:", user);
+    // console.log("token from localStorage:", !!token);
+    // console.log("user token exists?", !!user?.token);
+    // console.log("full user object:", user);
 
     if (!token) {
       console.log("No token in localStorage, setting loading false");
@@ -29,25 +29,25 @@ export default function MatchesHistory() {
       return;
     }
 
-    console.log("Starting to fetch matches...");
+    // console.log("Starting to fetch matches...");
     setLoading(true);
     try {
-      console.log(
-        "Making API request to:",
-        `/api/user/getMatchesHistory?page=1&limit=6`,
-      );
+      // console.log(
+      //   "Making API request to:",
+      //   `/api/user/getMatchesHistory?page=1&limit=6`,
+      // );
       const res = await fetch(`/api/user/getMatchesHistory?page=1&limit=6`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
-      console.log("Response status:", res.status);
-      console.log("Response ok:", res.ok);
+      // console.log("Response status:", res.status);
+      // console.log("Response ok:", res.ok);
 
       // Log raw response text to debug JSON parsing issue
       const responseText = await res.text();
-      console.log("Raw response text:", responseText);
+      // console.log("Raw response text:", responseText);
 
       let data;
       try {
@@ -58,8 +58,8 @@ export default function MatchesHistory() {
         throw new Error("Invalid JSON response from server");
       }
 
-      console.log("Response data:", data);
-      console.log("matches fetched ho gye ");
+      // console.log("Response data:", data);
+      // console.log("matches fetched ho gye ");
 
       if (data.success) {
         console.log("Setting matches:", data.matches?.length || 0);

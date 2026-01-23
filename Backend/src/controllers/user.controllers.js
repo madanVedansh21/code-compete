@@ -415,3 +415,24 @@ export const getLeaderboardData = async (req, res) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
+export const searchUserByName = async (req, res) => {
+  try {
+    const query = req.query.q;
+    if (!query || query.trim() === "") {
+      return res.status(200).json([]); // return empty array for empty query
+    }
+    // Escape special characters to prevent regex injection attacks
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i"); // case-insensitive regex for matching
+
+    const users = await User.find({ fullName: { $regex: regex } })
+      .select("_id fullName email rating avatarUrl")
+      .limit(10);
+
+    return res.status(200).json(users);
+  } catch (error) {
+    console.error("Error in searchUserByName:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};

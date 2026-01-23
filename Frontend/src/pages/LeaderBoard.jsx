@@ -23,14 +23,13 @@ export default function LeaderBoard() {
             credentials: "include",
           },
         );
-        console.log("has the request been sent ?", response);
+
         if (!response.ok) {
           throw new Error("Failed to fetch leaderboard data");
         }
 
         const result = await response.json();
         if (result.success) {
-          console.log("success? ?", result.success);
           setLeaderboardData(result.data);
         }
       } catch (error) {
@@ -112,9 +111,18 @@ export default function LeaderBoard() {
                       >
                         <div className="relative mb-4">
                           <img
-                            src={player.avatar}
+                            src={
+                              player.avatar ||
+                              "https://api.dicebear.com/7.x/avataaars/svg?seed=" +
+                                player.name
+                            }
                             alt={player.name}
                             className="w-24 h-24 rounded-full border-4 border-emerald-400 bg-slate-800 shadow-xl"
+                            onError={(e) => {
+                              e.target.src =
+                                "https://api.dicebear.com/7.x/avataaars/svg?seed=" +
+                                (player.name || "default");
+                            }}
                           />
                           <div className="absolute -top-2 -right-2 w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center border-2 border-emerald-400">
                             {getRankIcon(position)}
@@ -179,9 +187,18 @@ export default function LeaderBoard() {
                         </div>
                         <div className="col-span-5 flex items-center gap-3">
                           <img
-                            src={player.avatar}
+                            src={
+                              player.avatar ||
+                              "https://api.dicebear.com/7.x/avataaars/svg?seed=" +
+                                player.name
+                            }
                             alt={player.name}
                             className="w-12 h-12 rounded-full border-2 border-emerald-500/50 bg-slate-800"
+                            onError={(e) => {
+                              e.target.src =
+                                "https://api.dicebear.com/7.x/avataaars/svg?seed=" +
+                                (player.name || "default");
+                            }}
                           />
                           <span className="code-font text-white text-lg font-semibold">
                             {player.name}
