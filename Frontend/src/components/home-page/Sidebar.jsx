@@ -28,12 +28,14 @@ export default function Sidebar() {
   return (
     <aside className="fixed left-0 top-0 h-screen w-56 bg-[#2a2a2e] border-r border-slate-700/50">
       <div className="h-full flex flex-col">
-        <div className="px-5 py-6">
-          <Link to="/" className="flex items-start gap-2">
-            <div className="w-9 h-9 bg-emerald-500 rounded flex items-center justify-center">
-              <Code2 className="w-5 h-5" strokeWidth={2.5} />
-            </div>
-            <p className="pixel-font text-[10px] text-slate-50 leading-tight">
+        <div className="px-2 py-3">
+          <Link to="/" className="flex items-center gap-1">
+            <img
+              src="/logo.png"
+              alt="Logo"
+              className="w-24 h-15 object-contain"
+            />
+            <p className="pixel-font text-l text-slate-50 leading-tight">
               Code
               <br />
               Compete

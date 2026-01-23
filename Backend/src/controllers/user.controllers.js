@@ -372,3 +372,46 @@ export const getOnlineFriends = async (req, res) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
+export const getLeaderboardData = async (req, res) => {
+  try {
+    const topN = parseInt(req.query.top) || 10;
+    const users = await User.find()
+      .select("_id fullName rating avatarUrl")
+      .sort({ rating: -1 })
+      .limit(topN);
+
+    // Get wins and losses for each user
+    const leaderboard = await Promise.all(
+      users.map(async (user, index) => {
+        const wins = await Match.countDocuments({
+          winner: user._id,
+        });
+        const losses = await Match.countDocuments({
+          $or: [
+            { player1: user._id, winner: { $ne: user._id, $exists: true } },
+            { player2: user._id, winner: { $ne: user._id, $exists: true } },
+          ],
+        });
+
+        return {
+          rank: index + 1,
+          _id: user._id,
+          name: user.fullName,
+          rating: user.rating,
+          avatar: user.avatarUrl,
+          wins,
+          losses,
+        };
+      }),
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: leaderboard,
+    });
+  } catch (error) {
+    console.error("Error in getLeaderboardData:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};

@@ -12,6 +12,7 @@ import {
   getUserMatchesHistory,
   updateLastSeen,
   getOnlineFriends,
+  getLeaderboardData,
 } from "../controllers/user.controllers.js";
 const router = express.Router();
 
@@ -30,4 +31,5 @@ router.get("/searchUser", handleUserQuerySearch); // to search users by query
 router.get("/getuser/:id", getUserByParamId); // to get a friend user object by id
 router.get("/getDailyMatches", getUserMatchesPerDay); // to get daily matches
 router.get("/getMatchesHistory", getUserMatchesHistory); // to get match history with pagination
+router.get("/leaderboard/data", getLeaderboardData); // to get leaderboard data
 export default router;

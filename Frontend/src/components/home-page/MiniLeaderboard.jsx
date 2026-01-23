@@ -6,20 +6,39 @@ export default function MiniLeaderboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // TODO: Fetch real leaderboard from API
-    // Mock data for now
-    const mockPlayers = [
-      { id: 1, name: "CodeMaster", rating: 1850, rank: 1 },
-      { id: 2, name: "AlgoKing", rating: 1720, rank: 2 },
-      { id: 3, name: "BugSlayer", rating: 1680, rank: 3 },
-      { id: 4, name: "SyntaxNinja", rating: 1650, rank: 4 },
-      { id: 5, name: "DevLegend", rating: 1620, rank: 5 },
-    ];
+    const fetchLeaderboardData = async () => {
+      try {
+        const apiBaseUrl =
+          import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+        const token = localStorage.getItem("token");
 
-    setTimeout(() => {
-      setTopPlayers(mockPlayers);
-      setLoading(false);
-    }, 500);
+        const response = await fetch(
+          `${apiBaseUrl}/api/user/leaderboard/data?top=5`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            credentials: "include",
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch leaderboard data");
+        }
+
+        const result = await response.json();
+        if (result.success) {
+          setTopPlayers(result.data);
+        }
+      } catch (error) {
+        console.error("Error fetching mini leaderboard:", error);
+        setTopPlayers([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLeaderboardData();
   }, []);
 
   const getRankIcon = (rank) => {
