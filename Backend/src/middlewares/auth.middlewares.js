@@ -3,13 +3,13 @@ import { verifyAccessToken } from "../utils/jwt.utils.js";
 
 export const verifyJWT = asyncHandler(async (req, res, next) => {
   const authHeader = req.header("Authorization");
-  console.log("reached till here 1 for debugging ");
+  // console.log("reached till here 1 for debugging ");
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
   const token = authHeader.replace("Bearer ", "");
-  console.log("reached till here 2 for debugging ");
+  // console.log("reached till here 2 for debugging ");
 
   try {
     const decoded = verifyAccessToken(token);

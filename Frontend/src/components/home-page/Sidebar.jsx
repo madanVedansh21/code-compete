@@ -66,11 +66,6 @@ export default function Sidebar() {
             <LogoutButton />
           </div>
 
-          <button className="w-full flex items-center gap-2 px-3 py-2 mb-3 rounded text-slate-300 hover:bg-slate-700/30">
-            <Search className="w-5 h-5" strokeWidth={2} />
-            <span className="pixel-font text-sm">Search</span>
-          </button>
-
           <div className="flex items-center gap-2">
             <Link
               to="/profile"

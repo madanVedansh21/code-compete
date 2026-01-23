@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { Swords, Users, Clock, Zap } from "lucide-react";
+import { Users, Clock, Zap } from "lucide-react";
+import { io } from "socket.io-client";
 
 const Main1v1 = () => {
   const { user } = useAuth();
@@ -9,47 +10,71 @@ const Main1v1 = () => {
   const [isSearching, setIsSearching] = useState(false);
   const [socket, setSocket] = useState(null);
   const [searchTime, setSearchTime] = useState(0);
+  const [error, setError] = useState(null);
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [matchFound, setMatchFound] = useState(null);
 
-  // Connect to WebSocket only when needed
+  // Connect to Socket.IO server
   const connectWebSocket = () => {
-    if (socket) return; // Already connected
+    if (socket?.connected) return socket; // Already connected
+    if (isConnecting) return null; // Connection in progress
 
-    // Connect to WebSocket server
-    const ws = new WebSocket("ws://localhost:8000"); // Backend WebSocket port
+    setIsConnecting(true);
+    const apiBaseUrl =
+      import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
 
-    ws.onopen = () => {
-      console.log("WebSocket connected for matchmaking");
-    };
+    // Connect to Socket.IO server with credentials
+    const socketConnection = io(apiBaseUrl, {
+      withCredentials: true,
+      transports: ["websocket", "polling"],
+    });
 
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
+    socketConnection.on("connect", () => {
+      console.log("Socket.IO connected for matchmaking");
+      setError(null);
+      setIsConnecting(false);
+    });
 
-      // Handle match start event
-      if (data.type === "match:start") {
-        console.log("Match found!", data);
-        setIsSearching(false);
-        // Navigate to queue/match page when ready
-        // navigate('/queue', { state: { matchData: data } });
-      }
-    };
+    socketConnection.on("match:start", (data) => {
+      console.log("🎉 MATCH FOUND!", data);
+      setIsSearching(false);
+      setError(null);
+      setMatchFound(data);
+      alert(
+        ` MATCH FOUND!\n\nMatch ID: ${data.matchId}\nPlayer 1: ${data.player1}\nPlayer 2: ${data.player2}\n\nStarting match...`,
+      );
+      // Navigate to queue/match page when ready
+      // navigate('/queue', { state: { matchData: data } });
+    });
 
-    ws.onerror = (error) => {
-      console.error("WebSocket error:", error);
-    };
+    socketConnection.on("queue:error", (data) => {
+      console.error("Queue error:", data.message);
+      setError(data.message);
+      setIsSearching(false);
+    });
 
-    ws.onclose = () => {
-      console.log("WebSocket disconnected");
-      setSocket(null); // Reset socket state when disconnected
-    };
+    socketConnection.on("connect_error", (error) => {
+      console.error("Socket.IO connection error:", error);
+      setError("Failed to connect to matchmaking server");
+      setIsSearching(false);
+      setIsConnecting(false);
+    });
 
-    setSocket(ws);
+    socketConnection.on("disconnect", () => {
+      console.log("Socket.IO disconnected");
+      setSocket(null);
+      setIsConnecting(false);
+    });
+
+    setSocket(socketConnection);
+    return socketConnection;
   };
 
-  // Cleanup WebSocket on unmount
+  // Cleanup Socket.IO on unmount
   useEffect(() => {
     return () => {
       if (socket) {
-        socket.close();
+        socket.disconnect();
         setSocket(null);
       }
     };
@@ -72,30 +97,49 @@ const Main1v1 = () => {
   }, [isSearching]);
 
   const handleFindMatch = () => {
-    // Connect to WebSocket if not already connected
-    if (!socket || socket.readyState !== WebSocket.OPEN) {
-      connectWebSocket();
-      // Wait a moment for connection to establish
-      setTimeout(() => {
-        if (socket && socket.readyState === WebSocket.OPEN) {
-          setIsSearching(true);
-          socket.send(JSON.stringify({ type: "queue:join" }));
-        } else {
-          console.error("Failed to establish WebSocket connection");
+    setError(null); // Clear any previous errors
+    setSearchTime(0);
+
+    // Connect to Socket.IO if not already connected
+    if (!socket || !socket.connected) {
+      const socketConnection = connectWebSocket();
+
+      if (!socketConnection) {
+        setError("Connection in progress, please wait...");
+        return;
+      }
+
+      // Set up a timeout to catch connection failures
+      const connectTimeout = setTimeout(() => {
+        if (!socketConnection.connected) {
+          console.error("Failed to establish Socket.IO connection");
+          setError("Failed to connect to matchmaking server");
+          socketConnection.disconnect();
         }
-      }, 500);
+      }, 5000); // 5 second timeout
+
+      // Wait for connection, then join queue
+      socketConnection.once("connect", () => {
+        clearTimeout(connectTimeout);
+        console.log("Emitting queue:join event after connection");
+        setIsSearching(true);
+        socketConnection.emit("queue:join");
+      });
+
       return;
     }
 
     setIsSearching(true);
     // Send queue:join event
-    socket.send(JSON.stringify({ type: "queue:join" }));
+    console.log("Emitting queue:join event to backend");
+    socket.emit("queue:join");
   };
 
   const handleCancelSearch = () => {
-    if (socket && socket.readyState === WebSocket.OPEN) {
+    setError(null); // Clear error when canceling
+    if (socket && socket.connected) {
       // Send queue:leave event
-      socket.send(JSON.stringify({ type: "queue:leave" }));
+      socket.emit("queue:leave");
     }
     setIsSearching(false);
   };
@@ -123,7 +167,11 @@ const Main1v1 = () => {
         {/* Stats Grid */}
         <div className="grid grid-cols-3 gap-3 p-6 border-b border-slate-700/50">
           <div className="flex flex-col items-center gap-2 p-4 bg-slate-800/40 rounded-lg">
-            <Swords className="w-6 h-6 text-emerald-400" strokeWidth={2} />
+            <img
+              src="/match.png"
+              alt="Wins Today"
+              className="w-10 h-10 object-contain"
+            />
             <span className="code-font text-xs text-slate-400">Wins Today</span>
             <span className="code-font text-2xl text-white">
               {user?.wins || 0}
@@ -151,7 +199,11 @@ const Main1v1 = () => {
               className="group relative w-full bg-linear-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold py-4 px-8 rounded-xl transition-all duration-300 overflow-hidden"
             >
               <div className="flex items-center justify-center gap-3 relative z-10">
-                <Swords className="w-6 h-6" strokeWidth={2.5} />
+                <img
+                  src="/match.png"
+                  alt="Find Match"
+                  className="w-10 h-10 object-contain"
+                />
                 <span className="code-font text-lg">
                   {isSearching ? "Searching..." : "Find Match"}
                 </span>
@@ -172,6 +224,14 @@ const Main1v1 = () => {
                   ? "Finding the perfect match for you"
                   : "You'll be matched with a player of similar rating"}
               </p>
+
+              {/* Error Message */}
+              {error && (
+                <div className="mt-3 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+                  <p className="text-red-400 text-sm code-font">{error}</p>
+                </div>
+              )}
+
               {isSearching && (
                 <button
                   onClick={handleCancelSearch}

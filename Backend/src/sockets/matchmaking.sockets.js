@@ -11,6 +11,8 @@ import { executeCode, runTestCases } from "../piston/apiWrapper.piston.js";
 export function matchmakingHandlers(io, socket) {
   const userId = socket.userId;
 
+  console.log(` Setting up matchmaking handlers for user ${userId}`);
+
   // USER CLICKS "FIND DUEL"
   socket.on("queue:join", async () => {
     try {
@@ -18,11 +20,17 @@ export function matchmakingHandlers(io, socket) {
 
       // 1. Add user to queue
       await joinQueue(userId);
+      console.log(` User ${userId} added to queue`);
 
       // 2. Try to pop two players
+      console.log(` Attempting to pop two players from queue...`);
       const players = await popTwoPlayers();
-      if (!players) return; // Not enough players yet
-
+      console.log(` popTwoPlayers result:`, players);
+      if (!players) {
+        console.log(` Not enough players yet, waiting for more...`);
+        return; // Not enough players yet
+      }
+      console.log(` Players popped from queue: ${players.join(", ")}`);
       const [p1, p2] = players;
 
       // 3. Presence check (AFK detection)
@@ -42,7 +50,7 @@ export function matchmakingHandlers(io, socket) {
       const match = await createMatch(p1, p2);
 
       console.log(
-        ` MATCH CREATED → ${p1} vs ${p2} → matchId: ${match.matchId}`
+        ` MATCH CREATED → ${p1} vs ${p2} → matchId: ${match.matchId}`,
       );
 
       // 5. Both players join shared match room
@@ -58,6 +66,9 @@ export function matchmakingHandlers(io, socket) {
       io.to(`user:${p2}`).emit("match:start", match);
     } catch (error) {
       console.error(" Error in queue:join handler:", error);
+      socket.emit("queue:error", {
+        message: error.message || "Failed to join matchmaking queue",
+      });
     }
   });
 
@@ -85,7 +96,7 @@ export function submitHandlers(io, socket) {
 
       if (!rateLimitResult.allowed) {
         console.log(
-          ` User ${userId} rate limited - wait ${rateLimitResult.resetIn}s`
+          ` User ${userId} rate limited - wait ${rateLimitResult.resetIn}s`,
         );
 
         return socket.emit("match:submit:error", {
@@ -105,7 +116,7 @@ export function submitHandlers(io, socket) {
       }
 
       console.log(
-        ` User ${userId} submitted code for match ${matchId} (${rateLimitResult.remaining} attempts remaining)`
+        ` User ${userId} submitted code for match ${matchId} (${rateLimitResult.remaining} attempts remaining)`,
       );
 
       // STEP 3: RUN CODE AGAINST TEST CASES
@@ -114,7 +125,7 @@ export function submitHandlers(io, socket) {
       // STEP 4: CHECK IF ALL TEST CASES PASSED
       if (result.allPassed) {
         console.log(
-          ` User ${userId} PASSED all test cases for match ${matchId}`
+          ` User ${userId} PASSED all test cases for match ${matchId}`,
         );
 
         socket.emit("match:submit:success", {
@@ -129,7 +140,7 @@ export function submitHandlers(io, socket) {
         });
       } else {
         console.log(
-          ` User ${userId} FAILED some test cases for match ${matchId}`
+          ` User ${userId} FAILED some test cases for match ${matchId}`,
         );
 
         socket.emit("match:submit:success", {

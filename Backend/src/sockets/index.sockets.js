@@ -12,7 +12,7 @@ export function setupSockets(server) {
     },
   });
 
-  io.on("connection", (socket) => {
+  io.on("connection", async (socket) => {
     try {
       // 1. Extract cookies from handshake
       const cookies = cookie.parse(socket.request.headers.cookie || "");
@@ -34,25 +34,44 @@ export function setupSockets(server) {
 
       // 4. Add user to personal room
       socket.join(`user:${socket.userId}`);
+      console.log(` User ${socket.userId} joined personal room`);
 
-      // 5. Set presence immediately (avoid 5s delay)
-      setPresence(socket.userId);
+      // 5. Set presence asynchronously (don't block connection)
+      setPresence(socket.userId).catch((err) => {
+        console.warn("Initial setPresence failed:", err.message);
+      });
 
       // 6. Heartbeat event
       socket.on("presence:ping", async () => {
-        await setPresence(socket.userId);
+        await setPresence(socket.userId).catch((err) => {
+          console.warn("Heartbeat setPresence failed:", err.message);
+        });
       });
 
       // 7. Matchmaking events
-      matchmakingHandlers(io, socket);
+      console.log(` About to set up matchmaking handlers for ${socket.userId}`);
+      try {
+        matchmakingHandlers(io, socket);
+        console.log(
+          ` Matchmaking handlers set up complete for ${socket.userId}`,
+        );
+      } catch (handlerError) {
+        console.error(" Error setting up matchmaking handlers:", handlerError);
+      }
 
       // Handle submit event
-      submitHandlers(io, socket);
+      try {
+        submitHandlers(io, socket);
+      } catch (submitError) {
+        console.error(" Error setting up submit handlers:", submitError);
+      }
 
       // 8. Handle disconnect
       socket.on("disconnect", async () => {
         console.log(` User disconnected: ${socket.userId}`);
-        await removePresence(socket.userId);
+        await removePresence(socket.userId).catch((err) => {
+          console.warn("Disconnect removePresence failed:", err.message);
+        });
       });
     } catch (err) {
       console.log(" WebSocket Auth Error:", err.message);
