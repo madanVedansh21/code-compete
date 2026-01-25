@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Swords, User, Zap, Trophy, Clock } from "lucide-react";
+import { Cpu, User, Zap, Trophy, Clock, Check } from "lucide-react";
 
 export default function LoadingAnimation({ matchData, onComplete }) {
   const navigate = useNavigate();
@@ -8,6 +8,12 @@ export default function LoadingAnimation({ matchData, onComplete }) {
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [player1Data, setPlayer1Data] = useState(null);
   const [player2Data, setPlayer2Data] = useState(null);
+  const [loadingSteps, setLoadingSteps] = useState([
+    { text: "Initializing arena environment", complete: false },
+    { text: "Loading problem statement", complete: false },
+    { text: "Setting up code execution environment", complete: false },
+    { text: "Preparing test cases", complete: false },
+  ]);
 
   // Fetch player details
   useEffect(() => {
@@ -101,6 +107,38 @@ export default function LoadingAnimation({ matchData, onComplete }) {
       });
     }, 1000);
 
+    // Loading steps animation
+    const stepsTimers = [
+      setTimeout(() => {
+        setLoadingSteps((prev) =>
+          prev.map((step, idx) =>
+            idx === 0 ? { ...step, complete: true } : step,
+          ),
+        );
+      }, 800),
+      setTimeout(() => {
+        setLoadingSteps((prev) =>
+          prev.map((step, idx) =>
+            idx === 1 ? { ...step, complete: true } : step,
+          ),
+        );
+      }, 1800),
+      setTimeout(() => {
+        setLoadingSteps((prev) =>
+          prev.map((step, idx) =>
+            idx === 2 ? { ...step, complete: true } : step,
+          ),
+        );
+      }, 3000),
+      setTimeout(() => {
+        setLoadingSteps((prev) =>
+          prev.map((step, idx) =>
+            idx === 3 ? { ...step, complete: true } : step,
+          ),
+        );
+      }, 4200),
+    ];
+
     // Navigate after 5 seconds
     const redirectTimer = setTimeout(() => {
       if (onComplete) {
@@ -114,32 +152,38 @@ export default function LoadingAnimation({ matchData, onComplete }) {
     return () => {
       clearInterval(progressInterval);
       clearInterval(countdownInterval);
+      stepsTimers.forEach((timer) => clearTimeout(timer));
       clearTimeout(redirectTimer);
     };
   }, [matchData, navigate, onComplete]);
 
   return (
-    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center z-50 overflow-hidden">
-      {/* Animated Background */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+    <div className="fixed inset-0 bg-black flex items-center justify-center z-50 overflow-hidden">
+      {/* Subtle Grid Background */}
+      <div className="absolute inset-0 opacity-10">
+        <div
+          className="w-full h-full"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(34, 197, 94, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(34, 197, 94, 0.1) 1px, transparent 1px)",
+            backgroundSize: "50px 50px",
+          }}
+        ></div>
       </div>
 
       <div className="relative z-10 w-full max-w-4xl px-6">
         {/* Main Content Card */}
-        <div className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl overflow-hidden">
+        <div className="bg-slate-950/80 backdrop-blur-sm rounded-lg border border-emerald-500/20 shadow-2xl overflow-hidden">
           {/* Header */}
-          <div className="bg-linear-to-r from-emerald-600 to-blue-600 px-8 py-6 text-center">
-            <div className="flex items-center justify-center gap-3 mb-2">
-              <Swords className="w-8 h-8 text-white animate-bounce" />
-              <h1 className="code-font text-3xl text-white font-bold">
-                MATCH FOUND!
+          <div className="border-b border-emerald-500/20 px-8 py-6 text-center">
+            <div className="flex items-center justify-center gap-3 mb-3">
+              <Cpu className="w-8 h-8 text-emerald-500" strokeWidth={1.5} />
+              <h1 className="code-font text-2xl text-white font-medium tracking-wide">
+                MATCH FOUND
               </h1>
-              <Swords className="w-8 h-8 text-white animate-bounce" />
             </div>
-            <p className="text-emerald-100 text-sm">
-              Prepare for an epic coding battle
+            <p className="text-slate-400 text-sm font-light">
+              Preparing coding environment...
             </p>
           </div>
 
@@ -147,33 +191,30 @@ export default function LoadingAnimation({ matchData, onComplete }) {
           <div className="p-8">
             <div className="grid grid-cols-3 gap-6 items-center mb-8">
               {/* Player 1 */}
-              <div className="flex flex-col items-center gap-4 p-6 bg-slate-700/50 rounded-xl border border-slate-600/50 transform hover:scale-105 transition-transform">
+              <div className="flex flex-col items-center gap-4 p-6 bg-slate-900/50 rounded-lg border border-slate-800">
                 <div className="relative">
                   {player1Data?.avatarUrl ? (
                     <img
                       src={player1Data.avatarUrl}
                       alt={player1Data.fullName}
-                      className="w-20 h-20 rounded-full object-cover border-4 border-emerald-300/30"
+                      className="w-20 h-20 rounded-full object-cover border-2 border-emerald-500/30"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-linear-to-br from-emerald-400 to-emerald-600 flex items-center justify-center border-4 border-emerald-300/30">
+                    <div className="w-20 h-20 rounded-full bg-slate-900 border-2 border-emerald-500/30 flex items-center justify-center">
                       <User
-                        className="w-10 h-10 text-white"
-                        strokeWidth={2.5}
+                        className="w-10 h-10 text-emerald-500/70"
+                        strokeWidth={1.5}
                       />
                     </div>
                   )}
-                  <div className="absolute -bottom-2 -right-2 bg-emerald-500 rounded-full p-1.5">
-                    <Trophy className="w-4 h-4 text-white" />
-                  </div>
                 </div>
                 <div className="text-center">
-                  <h3 className="code-font text-lg text-white font-bold mb-1">
+                  <h3 className="code-font text-base text-white font-medium mb-1">
                     {player1Data?.fullName || matchData?.p1 || "Player 1"}
                   </h3>
-                  <div className="flex items-center justify-center gap-1 text-emerald-400">
-                    <Zap className="w-4 h-4" />
-                    <span className="code-font text-sm">
+                  <div className="flex items-center justify-center gap-1 text-emerald-500/80">
+                    <Zap className="w-3 h-3" />
+                    <span className="code-font text-xs">
                       {player1Data?.rating || 1000}
                     </span>
                   </div>
@@ -182,44 +223,38 @@ export default function LoadingAnimation({ matchData, onComplete }) {
 
               {/* VS Badge */}
               <div className="flex flex-col items-center justify-center">
-                <div className="relative">
-                  <div className="w-24 h-24 rounded-full bg-linear-to-br from-red-500 to-orange-500 flex items-center justify-center border-4 border-red-400/30 shadow-lg shadow-red-500/50 animate-pulse">
-                    <span className="code-font text-4xl text-white font-black">
-                      VS
-                    </span>
-                  </div>
-                  <div className="absolute inset-0 rounded-full bg-linear-to-br from-red-500 to-orange-500 blur-xl opacity-50 animate-ping"></div>
+                <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
+                  <span className="code-font text-2xl text-emerald-500 font-medium">
+                    VS
+                  </span>
                 </div>
               </div>
 
               {/* Player 2 */}
-              <div className="flex flex-col items-center gap-4 p-6 bg-slate-700/50 rounded-xl border border-slate-600/50 transform hover:scale-105 transition-transform">
+              <div className="flex flex-col items-center gap-4 p-6 bg-slate-900/50 rounded-lg border border-slate-800">
                 <div className="relative">
                   {player2Data?.avatarUrl ? (
                     <img
                       src={player2Data.avatarUrl}
                       alt={player2Data.fullName}
-                      className="w-20 h-20 rounded-full object-cover border-4 border-blue-300/30"
+                      className="w-20 h-20 rounded-full object-cover border-2 border-emerald-500/30"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-linear-to-br from-blue-400 to-blue-600 flex items-center justify-center border-4 border-blue-300/30">
+                    <div className="w-20 h-20 rounded-full bg-slate-900 border-2 border-emerald-500/30 flex items-center justify-center">
                       <User
-                        className="w-10 h-10 text-white"
-                        strokeWidth={2.5}
+                        className="w-10 h-10 text-emerald-500/70"
+                        strokeWidth={1.5}
                       />
                     </div>
                   )}
-                  <div className="absolute -bottom-2 -right-2 bg-blue-500 rounded-full p-1.5">
-                    <Trophy className="w-4 h-4 text-white" />
-                  </div>
                 </div>
                 <div className="text-center">
-                  <h3 className="code-font text-lg text-white font-bold mb-1">
+                  <h3 className="code-font text-base text-white font-medium mb-1">
                     {player2Data?.fullName || matchData?.p2 || "Player 2"}
                   </h3>
-                  <div className="flex items-center justify-center gap-1 text-blue-400">
-                    <Zap className="w-4 h-4" />
-                    <span className="code-font text-sm">
+                  <div className="flex items-center justify-center gap-1 text-emerald-500/80">
+                    <Zap className="w-3 h-3" />
+                    <span className="code-font text-xs">
                       {player2Data?.rating || 1000}
                     </span>
                   </div>
@@ -228,26 +263,32 @@ export default function LoadingAnimation({ matchData, onComplete }) {
             </div>
 
             {/* Match Info */}
-            <div className="bg-slate-700/30 rounded-xl p-6 mb-6 border border-slate-600/30">
+            <div className="bg-slate-900/30 rounded-lg p-6 mb-6 border border-slate-800/50">
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
-                    <Swords className="w-5 h-5 text-purple-400" />
+                  <div className="w-10 h-10 rounded bg-emerald-500/10 flex items-center justify-center">
+                    <Trophy
+                      className="w-5 h-5 text-emerald-500/70"
+                      strokeWidth={1.5}
+                    />
                   </div>
                   <div>
-                    <p className="text-slate-400 text-xs">Match ID</p>
-                    <p className="code-font text-white text-sm font-semibold">
+                    <p className="text-slate-500 text-xs">Match ID</p>
+                    <p className="code-font text-white text-sm font-medium">
                       {matchData?.matchId?.slice(0, 8) || "XXXXXXXX"}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center">
-                    <Clock className="w-5 h-5 text-amber-400" />
+                  <div className="w-10 h-10 rounded bg-emerald-500/10 flex items-center justify-center">
+                    <Clock
+                      className="w-5 h-5 text-emerald-500/70"
+                      strokeWidth={1.5}
+                    />
                   </div>
                   <div>
-                    <p className="text-slate-400 text-xs">Starting in</p>
-                    <p className="code-font text-white text-2xl font-bold">
+                    <p className="text-slate-500 text-xs">Starting in</p>
+                    <p className="code-font text-emerald-500 text-2xl font-medium">
                       {countdown}s
                     </p>
                   </div>
@@ -255,32 +296,54 @@ export default function LoadingAnimation({ matchData, onComplete }) {
               </div>
             </div>
 
+            {/* Loading Steps */}
+            <div className="mb-6 space-y-2">
+              {loadingSteps.map((step, index) => (
+                <div
+                  key={index}
+                  className="flex items-center gap-3 px-4 py-2 bg-slate-900/30 rounded border border-slate-800/50"
+                >
+                  <div
+                    className={`w-5 h-5 rounded-full border flex items-center justify-center ${
+                      step.complete
+                        ? "border-emerald-500 bg-emerald-500/20"
+                        : "border-slate-700"
+                    }`}
+                  >
+                    {step.complete && (
+                      <Check
+                        className="w-3 h-3 text-emerald-500"
+                        strokeWidth={2}
+                      />
+                    )}
+                  </div>
+                  <span
+                    className={`code-font text-sm ${
+                      step.complete ? "text-emerald-500" : "text-slate-500"
+                    }`}
+                  >
+                    {step.text}
+                  </span>
+                </div>
+              ))}
+            </div>
+
             {/* Progress Bar */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
-                <span className="code-font text-slate-400">
-                  Loading Arena...
+                <span className="code-font text-slate-500 text-xs">
+                  Loading Arena
                 </span>
-                <span className="code-font text-emerald-400 font-semibold">
+                <span className="code-font text-emerald-500 font-medium text-xs">
                   {loadingProgress}%
                 </span>
               </div>
-              <div className="w-full h-3 bg-slate-700/50 rounded-full overflow-hidden border border-slate-600/50">
+              <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
                 <div
-                  className="h-full bg-linear-to-r from-emerald-500 via-blue-500 to-purple-500 transition-all duration-300 ease-out rounded-full"
+                  className="h-full bg-emerald-500 transition-all duration-300 ease-out"
                   style={{ width: `${loadingProgress}%` }}
-                >
-                  <div className="h-full w-full bg-white/20 animate-pulse"></div>
-                </div>
+                ></div>
               </div>
-            </div>
-
-            {/* Tips */}
-            <div className="mt-6 text-center">
-              <p className="text-slate-400 text-sm">
-                💡 <span className="text-slate-300">Pro Tip:</span> Focus on
-                test cases and optimize your solution!
-              </p>
             </div>
           </div>
         </div>

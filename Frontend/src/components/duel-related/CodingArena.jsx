@@ -14,6 +14,7 @@ import {
   XCircle,
   Loader,
 } from "lucide-react";
+import ErrorBanner from "./ErrorBanner";
 
 export default function CodingArena() {
   const location = useLocation();
@@ -26,10 +27,18 @@ export default function CodingArena() {
   const [output, setOutput] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [testResults, setTestResults] = useState(null);
-  const [remainingAttempts, setRemainingAttempts] = useState(4);
+  const [remainingAttempts, setRemainingAttempts] = useState(() => {
+    // Initialize from localStorage if available for current match
+    if (matchData?.matchId) {
+      const saved = localStorage.getItem(`match_${matchData.matchId}_attempts`);
+      return saved ? parseInt(saved) : 4;
+    }
+    return 4;
+  });
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [player1Data, setPlayer1Data] = useState(null);
   const [player2Data, setPlayer2Data] = useState(null);
+  const [error, setError] = useState(null);
 
   // Fetch player details
   useEffect(() => {
@@ -98,11 +107,19 @@ export default function CodingArena() {
       setIsSubmitting(false);
       setTestResults(data);
       setRemainingAttempts(data.remaining);
+      // Save to localStorage
+      if (matchData?.matchId) {
+        localStorage.setItem(
+          `match_${matchData.matchId}_attempts`,
+          data.remaining.toString(),
+        );
+      }
       setOutput({
         success: true,
         message: data.message,
         allPassed: data.allPassed,
       });
+      setError(null);
     });
 
     socketConnection.on("match:submit:error", (data) => {
@@ -112,6 +129,7 @@ export default function CodingArena() {
         success: false,
         message: data.message,
       });
+      setError(data.message);
     });
 
     setSocket(socketConnection);
@@ -143,6 +161,7 @@ export default function CodingArena() {
     setIsSubmitting(true);
     setOutput(null);
     setTestResults(null);
+    setError(null);
 
     socket.emit("match:submit", {
       matchId: matchData.matchId,
@@ -228,32 +247,70 @@ export default function CodingArena() {
         </div>
       </div>
 
+      {/* Error Banner */}
+      {error && (
+        <div className="max-w-7xl mx-auto px-6 pt-4">
+          <ErrorBanner error={error} onClose={() => setError(null)} />
+        </div>
+      )}
+
       {/* Main Arena */}
       <div className="max-w-7xl mx-auto p-6">
-        <div className="grid grid-cols-2 gap-6">
-          {/* Left: Problem & Code Editor */}
-          <div className="space-y-4">
-            {/* Problem Statement */}
-            <div className="bg-slate-800/50 backdrop-blur-xl rounded-xl border border-slate-700/50 p-6">
+        <div className="grid grid-cols-2 gap-6 h-[calc(100vh-200px)]">
+          {/* Left: Problem Statement */}
+          <div className="flex flex-col">
+            <div className="bg-slate-800/50 backdrop-blur-xl rounded-xl border border-slate-700/50 p-6 overflow-y-auto h-full">
               <div className="flex items-center gap-2 mb-4">
                 <Code className="w-5 h-5 text-emerald-400" />
                 <h2 className="code-font text-xl text-white font-bold">
                   Problem
                 </h2>
               </div>
-              <div className="text-slate-300 space-y-3">
-                <p className="text-sm leading-relaxed">
-                  {matchData?.problem?.title || "Two Sum"}
-                </p>
-                <p className="text-sm text-slate-400 leading-relaxed">
-                  {matchData?.problem?.description ||
-                    "Given an array of integers, return indices of the two numbers that add up to a specific target."}
-                </p>
+              <div className="text-slate-300 space-y-4">
+                <div>
+                  <h3 className="text-lg font-bold text-white mb-2">
+                    {matchData?.problem?.title || "Two Sum"}
+                  </h3>
+                  <p className="text-sm text-slate-400 leading-relaxed">
+                    {matchData?.problem?.description ||
+                      "Given an array of integers, return indices of the two numbers that add up to a specific target."}
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-md font-semibold text-white mb-2">
+                    Example:
+                  </h4>
+                  <div className="bg-slate-900/50 rounded-lg p-3 code-font text-sm">
+                    <p className="text-slate-300">
+                      Input: nums = [2,7,11,15], target = 9
+                    </p>
+                    <p className="text-slate-300">Output: [0,1]</p>
+                    <p className="text-slate-400 mt-2">
+                      Explanation: Because nums[0] + nums[1] == 9, we return [0,
+                      1].
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="text-md font-semibold text-white mb-2">
+                    Constraints:
+                  </h4>
+                  <ul className="list-disc list-inside text-sm text-slate-400 space-y-1">
+                    <li>2 ≤ nums.length ≤ 10⁴</li>
+                    <li>-10⁹ ≤ nums[i] ≤ 10⁹</li>
+                    <li>-10⁹ ≤ target ≤ 10⁹</li>
+                  </ul>
+                </div>
               </div>
             </div>
+          </div>
 
+          {/* Right: Code Editor & Output */}
+          <div className="flex flex-col gap-4">
             {/* Code Editor */}
-            <div className="bg-slate-800/50 backdrop-blur-xl rounded-xl border border-slate-700/50 overflow-hidden">
+            <div className="bg-slate-800/50 backdrop-blur-xl rounded-xl border border-slate-700/50 overflow-hidden flex-1 flex flex-col">
               <div className="bg-slate-700/50 px-4 py-3 flex items-center justify-between border-b border-slate-600/50">
                 <div className="flex items-center gap-2">
                   <div className="flex gap-1.5">
@@ -279,118 +336,118 @@ export default function CodingArena() {
               <textarea
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="w-full h-96 bg-slate-900/50 text-slate-100 code-font text-sm p-4 focus:outline-none resize-none"
+                className="flex-1 w-full bg-slate-900/50 text-slate-100 code-font text-sm p-4 focus:outline-none resize-none"
                 spellCheck={false}
               />
+
+              {/* Submit Button */}
+              <div className="p-4 border-t border-slate-700/50">
+                <button
+                  onClick={handleSubmit}
+                  disabled={isSubmitting || remainingAttempts <= 0}
+                  className="w-full bg-linear-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:from-slate-600 disabled:to-slate-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 flex items-center justify-center gap-3"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader className="w-5 h-5 animate-spin" />
+                      <span className="code-font">Submitting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-5 h-5" />
+                      <span className="code-font">
+                        Submit ({remainingAttempts} attempts left)
+                      </span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
-            {/* Submit Button */}
-            <button
-              onClick={handleSubmit}
-              disabled={isSubmitting || remainingAttempts <= 0}
-              className="w-full bg-linear-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:from-slate-600 disabled:to-slate-700 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-3"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader className="w-5 h-5 animate-spin" />
-                  <span className="code-font">Submitting...</span>
-                </>
-              ) : (
-                <>
-                  <Send className="w-5 h-5" />
-                  <span className="code-font">
-                    Submit Code ({remainingAttempts} attempts left)
+            {/* Output & Test Results */}
+            <div className="bg-slate-800/50 backdrop-blur-xl rounded-xl border border-slate-700/50 p-4 max-h-64 overflow-y-auto">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="code-font text-md text-white font-bold flex items-center gap-2">
+                  <Play className="w-4 h-4 text-blue-400" />
+                  Output
+                </h3>
+                {testResults && (
+                  <span className="code-font text-xs text-slate-400">
+                    {testResults.passedTests}/{testResults.totalTests} passed
                   </span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Right: Test Results & Output */}
-          <div className="space-y-4">
-            {/* Output Panel */}
-            <div className="bg-slate-800/50 backdrop-blur-xl rounded-xl border border-slate-700/50 p-6">
-              <h3 className="code-font text-lg text-white font-bold mb-4 flex items-center gap-2">
-                <Play className="w-5 h-5 text-blue-400" />
-                Output
-              </h3>
+                )}
+              </div>
 
               {output ? (
-                <div
-                  className={`p-4 rounded-lg border ${
-                    output.success
-                      ? "bg-emerald-500/10 border-emerald-500/30"
-                      : "bg-red-500/10 border-red-500/30"
-                  }`}
-                >
-                  <p
-                    className={`code-font text-sm ${
-                      output.success ? "text-emerald-400" : "text-red-400"
+                <div className="space-y-3">
+                  <div
+                    className={`p-3 rounded-lg border ${
+                      output.success
+                        ? "bg-emerald-500/10 border-emerald-500/30"
+                        : "bg-red-500/10 border-red-500/30"
                     }`}
                   >
-                    {output.message}
-                  </p>
-                  {output.allPassed && (
-                    <p className="text-emerald-300 text-xs mt-2">
-                      🎉 Congratulations! All test cases passed!
+                    <p
+                      className={`code-font text-sm ${
+                        output.success ? "text-emerald-400" : "text-red-400"
+                      }`}
+                    >
+                      {output.message}
                     </p>
+                    {output.allPassed && (
+                      <p className="text-emerald-300 text-xs mt-1">
+                        🎉 Congratulations! All test cases passed!
+                      </p>
+                    )}
+                  </div>
+
+                  {testResults && testResults.results && (
+                    <div className="space-y-2">
+                      {testResults.results.map((result, idx) => (
+                        <div
+                          key={idx}
+                          className={`p-2 rounded-lg border flex items-center gap-2 ${
+                            result.passed
+                              ? "bg-emerald-500/10 border-emerald-500/30"
+                              : "bg-red-500/10 border-red-500/30"
+                          }`}
+                        >
+                          {result.passed ? (
+                            <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-red-400 shrink-0" />
+                          )}
+                          <div className="flex-1">
+                            <p
+                              className={`code-font text-xs ${
+                                result.passed
+                                  ? "text-emerald-400"
+                                  : "text-red-400"
+                              }`}
+                            >
+                              Test Case {idx + 1}
+                            </p>
+                            {!result.passed && result.error && (
+                              <p className="text-xs text-slate-400 mt-0.5">
+                                {result.error}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
               ) : (
-                <p className="text-slate-400 text-sm code-font">
-                  Submit your code to see results...
-                </p>
-              )}
-            </div>
-
-            {/* Test Results */}
-            {testResults && (
-              <div className="bg-slate-800/50 backdrop-blur-xl rounded-xl border border-slate-700/50 p-6">
-                <h3 className="code-font text-lg text-white font-bold mb-4">
-                  Test Cases ({testResults.passedTests}/{testResults.totalTests}{" "}
-                  passed)
-                </h3>
-                <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {testResults.results?.map((result, idx) => (
-                    <div
-                      key={idx}
-                      className={`p-3 rounded-lg border flex items-center gap-3 ${
-                        result.passed
-                          ? "bg-emerald-500/10 border-emerald-500/30"
-                          : "bg-red-500/10 border-red-500/30"
-                      }`}
-                    >
-                      {result.passed ? (
-                        <CheckCircle className="w-5 h-5 text-emerald-400 shrink-0" />
-                      ) : (
-                        <XCircle className="w-5 h-5 text-red-400 shrink-0" />
-                      )}
-                      <div className="flex-1">
-                        <p
-                          className={`code-font text-sm ${
-                            result.passed ? "text-emerald-400" : "text-red-400"
-                          }`}
-                        >
-                          Test Case {idx + 1}
-                        </p>
-                        {!result.passed && result.error && (
-                          <p className="text-xs text-slate-400 mt-1">
-                            {result.error}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                <div className="text-center py-8">
+                  <p className="text-slate-400 text-sm code-font">
+                    Submit your code to see results...
+                  </p>
+                  <p className="text-slate-500 text-xs mt-2">
+                    💡 Test your code locally before submitting!
+                  </p>
                 </div>
-              </div>
-            )}
-
-            {/* Tips */}
-            <div className="bg-linear-to-r from-purple-500/10 to-blue-500/10 backdrop-blur-xl rounded-xl border border-purple-500/30 p-4">
-              <p className="text-purple-300 text-sm">
-                💡 <span className="font-semibold">Tip:</span> Test your code
-                locally before submitting to save attempts!
-              </p>
+              )}
             </div>
           </div>
         </div>
