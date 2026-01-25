@@ -7,6 +7,7 @@ import GetFriends from "./components/home-page/GetFriends.jsx";
 import UserProfile from "./pages/UserProfile.jsx";
 import LeaderBoard from "./pages/LeaderBoard.jsx";
 import CodingArena from "./components/duel-related/CodingArena.jsx";
+import MatchEnded from "./components/duel-related/MatchEnded.jsx";
 function App() {
   return (
     <Router>
@@ -57,6 +58,14 @@ function App() {
           element={
             <ProtectedRoute>
               <CodingArena />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/match-ended"
+          element={
+            <ProtectedRoute>
+              <MatchEnded />
             </ProtectedRoute>
           }
         />

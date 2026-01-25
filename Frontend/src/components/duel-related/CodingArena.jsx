@@ -17,6 +17,7 @@ import {
   Loader,
   ChevronDown,
   ChevronUp,
+  LogOut,
 } from "lucide-react";
 import ErrorBanner from "./ErrorBanner";
 
@@ -44,6 +45,7 @@ export default function CodingArena() {
   const [player2Data, setPlayer2Data] = useState(null);
   const [error, setError] = useState(null);
   const [isProblemCollapsed, setIsProblemCollapsed] = useState(false);
+  const [showForfeitModal, setShowForfeitModal] = useState(false);
   const editorRef = useRef(null);
 
   // Fetch player details
@@ -162,12 +164,27 @@ export default function CodingArena() {
       setError(data.message);
     });
 
+    socketConnection.on("match:ended", (data) => {
+      console.log("[CodingArena] Received match:ended event");
+      console.log(
+        "[CodingArena] Match ended data:",
+        JSON.stringify(data, null, 2),
+      );
+      console.log("[CodingArena] Navigating to /match-ended");
+
+      // Clean up socket before navigation
+      socketConnection.disconnect();
+
+      // Navigate to match ended screen with results
+      navigate("/match-ended", { state: { matchResult: data }, replace: true });
+    });
+
     setSocket(socketConnection);
 
     return () => {
       socketConnection.disconnect();
     };
-  }, []);
+  }, [navigate, matchData]);
 
   // Timer
   useEffect(() => {
@@ -213,8 +230,31 @@ export default function CodingArena() {
     editorRef.current = editor;
   };
 
+  const handleForfeit = () => {
+    setShowForfeitModal(true);
+  };
+
+  const confirmForfeit = () => {
+    if (!socket || !matchData) return;
+
+    console.log("[CodingArena] Emitting match:forfeit");
+    console.log("[CodingArena] Match ID:", matchData.matchId);
+    console.log("[CodingArena] User ID:", user?._id);
+
+    socket.emit("match:forfeit", {
+      matchId: matchData.matchId,
+      userId: user?._id,
+    });
+
+    setShowForfeitModal(false);
+  };
+
+  const cancelForfeit = () => {
+    setShowForfeitModal(false);
+  };
+
   const isOpponent = (playerId) => {
-    return playerId !== user?.userId;
+    return playerId !== user?._id;
   };
 
   return (
@@ -249,17 +289,29 @@ export default function CodingArena() {
           </div>
 
           {/* Match Info */}
-          <div className="text-center">
-            <div className="flex items-center gap-2 justify-center mb-1">
-              <Trophy className="w-5 h-5 text-amber-400" />
-              <span className="code-font text-white font-bold">
-                CODING ARENA
-              </span>
+          <div className="flex items-center gap-6">
+            <button
+              onClick={handleForfeit}
+              className="bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-2"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="code-font text-xs">Forfeit</span>
+            </button>
+
+            <div className="text-center">
+              <div className="flex items-center gap-2 justify-center mb-1">
+                <Trophy className="w-5 h-5 text-amber-400" />
+                <span className="code-font text-white font-bold">
+                  CODING ARENA
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-slate-400 text-sm">
+                <Clock className="w-4 h-4" />
+                <span className="code-font">{formatTime(timeElapsed)}</span>
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-slate-400 text-sm">
-              <Clock className="w-4 h-4" />
-              <span className="code-font">{formatTime(timeElapsed)}</span>
-            </div>
+
+            <div className="w-25"></div>
           </div>
 
           {/* Player 2 Info */}
@@ -585,6 +637,48 @@ export default function CodingArena() {
           </div>
         </Split>
       </div>
+
+      {/* Forfeit Confirmation Modal */}
+      {showForfeitModal && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-slate-800 border-2 border-red-500/30 rounded-xl p-6 max-w-md w-full shadow-2xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-12 h-12 rounded-full bg-red-500/20 border-2 border-red-500/50 flex items-center justify-center">
+                <LogOut className="w-6 h-6 text-red-400" />
+              </div>
+              <div>
+                <h3 className="code-font text-xl font-bold text-white">
+                  Forfeit Match?
+                </h3>
+                <p className="text-sm text-slate-400">
+                  This action cannot be undone
+                </p>
+              </div>
+            </div>
+
+            <p className="text-slate-300 mb-6 leading-relaxed">
+              Are you sure you want to forfeit this match? You will lose rating
+              points and the match will be recorded as a loss.
+            </p>
+
+            <div className="flex gap-3">
+              <button
+                onClick={cancelForfeit}
+                className="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300"
+              >
+                <span className="code-font">Cancel</span>
+              </button>
+              <button
+                onClick={confirmForfeit}
+                className="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 flex items-center justify-center gap-2"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="code-font">Forfeit</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
