@@ -16,8 +16,11 @@ import {
 } from "../controllers/user.controllers.js";
 const router = express.Router();
 
-// *--------- USER ROUTES ---------* //
-// Update last seen middleware applied to all routes
+// *--------- PUBLIC USER ROUTES (No Auth Required) ---------* //
+router.get("/getuser/:id", getUserByParamId); // to get a user object by id - PUBLIC for viewing profiles
+
+// *--------- PROTECTED USER ROUTES (Auth Required) ---------* //
+// Update last seen middleware applied to all protected routes
 router.use(verifyJWT, updateLastSeen);
 
 router.get("/getuser", getUserObject); // to get the user object for the logged in user
@@ -28,7 +31,6 @@ router.get("/:id/streak", getStreakCount); // to get the streak count for a user
 router.get("/friendlist", getFriendList); // to get the friend list of the user
 router.get("/onlineFriends", getOnlineFriends); // to get online friends based on lastSeenAt
 router.get("/searchUser", handleUserQuerySearch); // to search users by query
-router.get("/getuser/:id", getUserByParamId); // to get a friend user object by id
 router.get("/getDailyMatches", getUserMatchesPerDay); // to get daily matches
 router.get("/getMatchesHistory", getUserMatchesHistory); // to get match history with pagination
 router.get("/leaderboard/data", getLeaderboardData); // to get leaderboard data

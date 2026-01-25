@@ -308,6 +308,7 @@ export const getUserMatchesHistory = async (req, res) => {
 
 export const getUserByParamId = async (req, res) => {
   try {
+    console.log("getUserByParamId called with id:", req.params.id);
     const userId = req.params.id;
     const user = await User.findById(userId).select(
       "_id fullName email rating avatarUrl",

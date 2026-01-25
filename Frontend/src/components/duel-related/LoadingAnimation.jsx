@@ -6,6 +6,77 @@ export default function LoadingAnimation({ matchData, onComplete }) {
   const navigate = useNavigate();
   const [countdown, setCountdown] = useState(5);
   const [loadingProgress, setLoadingProgress] = useState(0);
+  const [player1Data, setPlayer1Data] = useState(null);
+  const [player2Data, setPlayer2Data] = useState(null);
+
+  // Fetch player details
+  useEffect(() => {
+    const fetchPlayerDetails = async () => {
+      try {
+        const apiBaseUrl =
+          import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+
+        console.log("[LoadingAnimation] Fetching player details...");
+        console.log("[LoadingAnimation] Match data:", matchData);
+        console.log("[LoadingAnimation] API Base URL:", apiBaseUrl);
+
+        if (matchData?.p1) {
+          const url1 = `${apiBaseUrl}/api/user/getuser/${matchData.p1}`;
+          console.log("[LoadingAnimation] Fetching Player 1 from:", url1);
+
+          const res1 = await fetch(url1, {
+            credentials: "include",
+          });
+
+          console.log(
+            "[LoadingAnimation] Player 1 response status:",
+            res1.status,
+          );
+          const data1 = await res1.json();
+          console.log("[LoadingAnimation] Player 1 data:", data1);
+
+          if (data1.success) {
+            setPlayer1Data(data1.data);
+            console.log("[LoadingAnimation] Player 1 data set:", data1.data);
+          } else {
+            console.error("[LoadingAnimation] Player 1 fetch failed:", data1);
+          }
+        }
+
+        if (matchData?.p2) {
+          const url2 = `${apiBaseUrl}/api/user/getuser/${matchData.p2}`;
+          console.log("[LoadingAnimation] Fetching Player 2 from:", url2);
+
+          const res2 = await fetch(url2, {
+            credentials: "include",
+          });
+
+          console.log(
+            "[LoadingAnimation] Player 2 response status:",
+            res2.status,
+          );
+          const data2 = await res2.json();
+          console.log("[LoadingAnimation] Player 2 data:", data2);
+
+          if (data2.success) {
+            setPlayer2Data(data2.data);
+            console.log("[LoadingAnimation] Player 2 data set:", data2.data);
+          } else {
+            console.error("[LoadingAnimation] Player 2 fetch failed:", data2);
+          }
+        }
+      } catch (error) {
+        console.error(
+          "[LoadingAnimation] Error fetching player details:",
+          error,
+        );
+      }
+    };
+
+    if (matchData) {
+      fetchPlayerDetails();
+    }
+  }, [matchData]);
 
   useEffect(() => {
     // Progress bar animation
@@ -48,7 +119,7 @@ export default function LoadingAnimation({ matchData, onComplete }) {
   }, [matchData, navigate, onComplete]);
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center z-50 overflow-hidden">
+    <div className="fixed inset-0 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center z-50 overflow-hidden">
       {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"></div>
@@ -59,7 +130,7 @@ export default function LoadingAnimation({ matchData, onComplete }) {
         {/* Main Content Card */}
         <div className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-emerald-600 to-blue-600 px-8 py-6 text-center">
+          <div className="bg-linear-to-r from-emerald-600 to-blue-600 px-8 py-6 text-center">
             <div className="flex items-center justify-center gap-3 mb-2">
               <Swords className="w-8 h-8 text-white animate-bounce" />
               <h1 className="code-font text-3xl text-white font-bold">
@@ -78,21 +149,32 @@ export default function LoadingAnimation({ matchData, onComplete }) {
               {/* Player 1 */}
               <div className="flex flex-col items-center gap-4 p-6 bg-slate-700/50 rounded-xl border border-slate-600/50 transform hover:scale-105 transition-transform">
                 <div className="relative">
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center border-4 border-emerald-300/30">
-                    <User className="w-10 h-10 text-white" strokeWidth={2.5} />
-                  </div>
+                  {player1Data?.avatarUrl ? (
+                    <img
+                      src={player1Data.avatarUrl}
+                      alt={player1Data.fullName}
+                      className="w-20 h-20 rounded-full object-cover border-4 border-emerald-300/30"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 rounded-full bg-linear-to-br from-emerald-400 to-emerald-600 flex items-center justify-center border-4 border-emerald-300/30">
+                      <User
+                        className="w-10 h-10 text-white"
+                        strokeWidth={2.5}
+                      />
+                    </div>
+                  )}
                   <div className="absolute -bottom-2 -right-2 bg-emerald-500 rounded-full p-1.5">
                     <Trophy className="w-4 h-4 text-white" />
                   </div>
                 </div>
                 <div className="text-center">
                   <h3 className="code-font text-lg text-white font-bold mb-1">
-                    {matchData?.player1 || "Player 1"}
+                    {player1Data?.fullName || matchData?.p1 || "Player 1"}
                   </h3>
                   <div className="flex items-center justify-center gap-1 text-emerald-400">
                     <Zap className="w-4 h-4" />
                     <span className="code-font text-sm">
-                      {matchData?.player1Rating || "1000"}
+                      {player1Data?.rating || 1000}
                     </span>
                   </div>
                 </div>
@@ -101,33 +183,44 @@ export default function LoadingAnimation({ matchData, onComplete }) {
               {/* VS Badge */}
               <div className="flex flex-col items-center justify-center">
                 <div className="relative">
-                  <div className="w-24 h-24 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center border-4 border-red-400/30 shadow-lg shadow-red-500/50 animate-pulse">
+                  <div className="w-24 h-24 rounded-full bg-linear-to-br from-red-500 to-orange-500 flex items-center justify-center border-4 border-red-400/30 shadow-lg shadow-red-500/50 animate-pulse">
                     <span className="code-font text-4xl text-white font-black">
                       VS
                     </span>
                   </div>
-                  <div className="absolute inset-0 rounded-full bg-gradient-to-br from-red-500 to-orange-500 blur-xl opacity-50 animate-ping"></div>
+                  <div className="absolute inset-0 rounded-full bg-linear-to-br from-red-500 to-orange-500 blur-xl opacity-50 animate-ping"></div>
                 </div>
               </div>
 
               {/* Player 2 */}
               <div className="flex flex-col items-center gap-4 p-6 bg-slate-700/50 rounded-xl border border-slate-600/50 transform hover:scale-105 transition-transform">
                 <div className="relative">
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center border-4 border-blue-300/30">
-                    <User className="w-10 h-10 text-white" strokeWidth={2.5} />
-                  </div>
+                  {player2Data?.avatarUrl ? (
+                    <img
+                      src={player2Data.avatarUrl}
+                      alt={player2Data.fullName}
+                      className="w-20 h-20 rounded-full object-cover border-4 border-blue-300/30"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 rounded-full bg-linear-to-br from-blue-400 to-blue-600 flex items-center justify-center border-4 border-blue-300/30">
+                      <User
+                        className="w-10 h-10 text-white"
+                        strokeWidth={2.5}
+                      />
+                    </div>
+                  )}
                   <div className="absolute -bottom-2 -right-2 bg-blue-500 rounded-full p-1.5">
                     <Trophy className="w-4 h-4 text-white" />
                   </div>
                 </div>
                 <div className="text-center">
                   <h3 className="code-font text-lg text-white font-bold mb-1">
-                    {matchData?.player2 || "Player 2"}
+                    {player2Data?.fullName || matchData?.p2 || "Player 2"}
                   </h3>
                   <div className="flex items-center justify-center gap-1 text-blue-400">
                     <Zap className="w-4 h-4" />
                     <span className="code-font text-sm">
-                      {matchData?.player2Rating || "1000"}
+                      {player2Data?.rating || 1000}
                     </span>
                   </div>
                 </div>
@@ -174,7 +267,7 @@ export default function LoadingAnimation({ matchData, onComplete }) {
               </div>
               <div className="w-full h-3 bg-slate-700/50 rounded-full overflow-hidden border border-slate-600/50">
                 <div
-                  className="h-full bg-gradient-to-r from-emerald-500 via-blue-500 to-purple-500 transition-all duration-300 ease-out rounded-full"
+                  className="h-full bg-linear-to-r from-emerald-500 via-blue-500 to-purple-500 transition-all duration-300 ease-out rounded-full"
                   style={{ width: `${loadingProgress}%` }}
                 >
                   <div className="h-full w-full bg-white/20 animate-pulse"></div>

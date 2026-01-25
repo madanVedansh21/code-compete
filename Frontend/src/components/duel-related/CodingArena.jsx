@@ -28,6 +28,50 @@ export default function CodingArena() {
   const [testResults, setTestResults] = useState(null);
   const [remainingAttempts, setRemainingAttempts] = useState(4);
   const [timeElapsed, setTimeElapsed] = useState(0);
+  const [player1Data, setPlayer1Data] = useState(null);
+  const [player2Data, setPlayer2Data] = useState(null);
+
+  // Fetch player details
+  useEffect(() => {
+    const fetchPlayerDetails = async () => {
+      try {
+        const apiBaseUrl =
+          import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+
+        if (matchData?.p1) {
+          const res1 = await fetch(
+            `${apiBaseUrl}/api/user/getuser/${matchData.p1}`,
+            {
+              credentials: "include",
+            },
+          );
+          const data1 = await res1.json();
+          if (data1.success) {
+            setPlayer1Data(data1.data);
+          }
+        }
+
+        if (matchData?.p2) {
+          const res2 = await fetch(
+            `${apiBaseUrl}/api/user/getuser/${matchData.p2}`,
+            {
+              credentials: "include",
+            },
+          );
+          const data2 = await res2.json();
+          if (data2.success) {
+            setPlayer2Data(data2.data);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching player details:", error);
+      }
+    };
+
+    if (matchData) {
+      fetchPlayerDetails();
+    }
+  }, [matchData]);
 
   // Redirect if no match data
   useEffect(() => {
@@ -112,23 +156,31 @@ export default function CodingArena() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <div className="min-h-screen bg-linear-to-br from-slate-900 via-slate-800 to-slate-900">
       {/* Top Bar */}
       <div className="bg-slate-800/50 backdrop-blur-xl border-b border-slate-700/50 px-6 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Player 1 Info */}
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center border-2 border-emerald-300/30">
-              <User className="w-6 h-6 text-white" />
-            </div>
+            {player1Data?.avatarUrl ? (
+              <img
+                src={player1Data.avatarUrl}
+                alt={player1Data.fullName}
+                className="w-12 h-12 rounded-full object-cover border-2 border-emerald-300/30"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-full bg-linear-to-br from-emerald-400 to-emerald-600 flex items-center justify-center border-2 border-emerald-300/30">
+                <User className="w-6 h-6 text-white" />
+              </div>
+            )}
             <div>
               <h3 className="code-font text-white font-semibold">
-                {matchData?.player1 || "Player 1"}
+                {player1Data?.fullName || matchData?.p1 || "Player 1"}
               </h3>
               <div className="flex items-center gap-1 text-emerald-400">
                 <Zap className="w-3 h-3" />
                 <span className="code-font text-xs">
-                  {matchData?.player1Rating || "1000"}
+                  {player1Data?.rating || 1000}
                 </span>
               </div>
             </div>
@@ -152,18 +204,26 @@ export default function CodingArena() {
           <div className="flex items-center gap-4">
             <div>
               <h3 className="code-font text-white font-semibold text-right">
-                {matchData?.player2 || "Player 2"}
+                {player2Data?.fullName || matchData?.p2 || "Player 2"}
               </h3>
               <div className="flex items-center gap-1 text-blue-400 justify-end">
                 <Zap className="w-3 h-3" />
                 <span className="code-font text-xs">
-                  {matchData?.player2Rating || "1000"}
+                  {player2Data?.rating || 1000}
                 </span>
               </div>
             </div>
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center border-2 border-blue-300/30">
-              <User className="w-6 h-6 text-white" />
-            </div>
+            {player2Data?.avatarUrl ? (
+              <img
+                src={player2Data.avatarUrl}
+                alt={player2Data.fullName}
+                className="w-12 h-12 rounded-full object-cover border-2 border-blue-300/30"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-full bg-linear-to-br from-blue-400 to-blue-600 flex items-center justify-center border-2 border-blue-300/30">
+                <User className="w-6 h-6 text-white" />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -228,7 +288,7 @@ export default function CodingArena() {
             <button
               onClick={handleSubmit}
               disabled={isSubmitting || remainingAttempts <= 0}
-              className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:from-slate-600 disabled:to-slate-700 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-3"
+              className="w-full bg-linear-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:from-slate-600 disabled:to-slate-700 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-3"
             >
               {isSubmitting ? (
                 <>
@@ -301,9 +361,9 @@ export default function CodingArena() {
                       }`}
                     >
                       {result.passed ? (
-                        <CheckCircle className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+                        <CheckCircle className="w-5 h-5 text-emerald-400 shrink-0" />
                       ) : (
-                        <XCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
+                        <XCircle className="w-5 h-5 text-red-400 shrink-0" />
                       )}
                       <div className="flex-1">
                         <p
@@ -326,7 +386,7 @@ export default function CodingArena() {
             )}
 
             {/* Tips */}
-            <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 backdrop-blur-xl rounded-xl border border-purple-500/30 p-4">
+            <div className="bg-linear-to-r from-purple-500/10 to-blue-500/10 backdrop-blur-xl rounded-xl border border-purple-500/30 p-4">
               <p className="text-purple-300 text-sm">
                 💡 <span className="font-semibold">Tip:</span> Test your code
                 locally before submitting to save attempts!
