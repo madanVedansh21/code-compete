@@ -17,9 +17,9 @@ export async function joinQueue(userId) {
   console.log(`  [Redis] Attempting to add ${userId} to queue...`);
   try {
     await withTimeout(redis.lpush(QUEUE_KEY, userId));
-    console.log(`  [Redis] Successfully added ${userId} to queue`);
+    console.log(`[Redis] Successfully added ${userId} to queue`);
   } catch (error) {
-    console.error(`  [Redis] Failed to add ${userId} to queue:`, error.message);
+    console.error(`[Redis] Failed to add ${userId} to queue:`, error.message);
     throw error;
   }
 }

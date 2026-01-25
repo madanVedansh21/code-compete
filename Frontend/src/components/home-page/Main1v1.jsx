@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Users, Clock, Zap } from "lucide-react";
 import { io } from "socket.io-client";
+import LoadingAnimation from "../duel-related/LoadingAnimation.jsx";
 
 const Main1v1 = () => {
   const { user } = useAuth();
@@ -13,6 +14,7 @@ const Main1v1 = () => {
   const [error, setError] = useState(null);
   const [isConnecting, setIsConnecting] = useState(false);
   const [matchFound, setMatchFound] = useState(null);
+  const [showLoadingAnimation, setShowLoadingAnimation] = useState(false);
 
   // Connect to Socket.IO server
   const connectWebSocket = () => {
@@ -36,15 +38,11 @@ const Main1v1 = () => {
     });
 
     socketConnection.on("match:start", (data) => {
-      console.log("🎉 MATCH FOUND!", data);
+      console.log(" MATCH FOUND!", data);
       setIsSearching(false);
       setError(null);
       setMatchFound(data);
-      alert(
-        ` MATCH FOUND!\n\nMatch ID: ${data.matchId}\nPlayer 1: ${data.player1}\nPlayer 2: ${data.player2}\n\nStarting match...`,
-      );
-      // Navigate to queue/match page when ready
-      // navigate('/queue', { state: { matchData: data } });
+      setShowLoadingAnimation(true);
     });
 
     socketConnection.on("queue:error", (data) => {
@@ -149,6 +147,21 @@ const Main1v1 = () => {
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
+
+  const handleLoadingComplete = (matchData) => {
+    // Navigate to coding arena after loading animation completes
+    navigate("/coding-arena", { state: { matchData } });
+  };
+
+  // Show loading animation when match is found
+  if (showLoadingAnimation && matchFound) {
+    return (
+      <LoadingAnimation
+        matchData={matchFound}
+        onComplete={handleLoadingComplete}
+      />
+    );
+  }
 
   return (
     <div className="w-full">
