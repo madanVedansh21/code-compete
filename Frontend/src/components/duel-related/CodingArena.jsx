@@ -22,8 +22,8 @@ export default function CodingArena() {
   const { user } = useAuth();
   const [matchData, setMatchData] = useState(location.state?.matchData || null);
   const [socket, setSocket] = useState(null);
-  const [code, setCode] = useState("// Write your code here\n");
-  const [language, setLanguage] = useState("javascript");
+  const [code, setCode] = useState("");
+  const [language, setLanguage] = useState("cpp");
   const [output, setOutput] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [testResults, setTestResults] = useState(null);
@@ -81,6 +81,30 @@ export default function CodingArena() {
       fetchPlayerDetails();
     }
   }, [matchData]);
+
+  // Initialize code editor with boilerplate
+  useEffect(() => {
+    if (matchData?.questionData) {
+      const questionData = matchData.questionData;
+
+      // For question ID 2 and C++, use boilerplate
+      if (questionData.id === 2 && language === "cpp") {
+        const boilerplate =
+          questionData.boilerplate?.cpp || "// Write your code here\n";
+        setCode(boilerplate);
+      } else if (language === "cpp" && questionData.id === 2) {
+        // If switching to C++ for question 2
+        const boilerplate =
+          questionData.boilerplate?.cpp || "// Write your code here\n";
+        setCode(boilerplate);
+      } else {
+        // For other languages, show coming soon message
+        setCode(
+          "// Other languages coming soon...\n// Currently only C++ is supported for this problem\n",
+        );
+      }
+    }
+  }, [matchData, language]);
 
   // Redirect if no match data
   useEffect(() => {
@@ -157,6 +181,12 @@ export default function CodingArena() {
   const handleSubmit = () => {
     if (!socket || !matchData) return;
     if (isSubmitting) return;
+
+    // Check if using supported language
+    if (language !== "cpp") {
+      setError("Only C++ is currently supported for this problem");
+      return;
+    }
 
     setIsSubmitting(true);
     setOutput(null);
@@ -269,40 +299,61 @@ export default function CodingArena() {
               <div className="text-slate-300 space-y-4">
                 <div>
                   <h3 className="text-lg font-bold text-white mb-2">
-                    {matchData?.problem?.title || "Two Sum"}
+                    {matchData?.questionData?.title || "Two Sum"}
                   </h3>
                   <p className="text-sm text-slate-400 leading-relaxed">
-                    {matchData?.problem?.description ||
+                    {matchData?.questionData?.description ||
                       "Given an array of integers, return indices of the two numbers that add up to a specific target."}
                   </p>
                 </div>
 
-                <div>
-                  <h4 className="text-md font-semibold text-white mb-2">
-                    Example:
-                  </h4>
-                  <div className="bg-slate-900/50 rounded-lg p-3 code-font text-sm">
-                    <p className="text-slate-300">
-                      Input: nums = [2,7,11,15], target = 9
-                    </p>
-                    <p className="text-slate-300">Output: [0,1]</p>
-                    <p className="text-slate-400 mt-2">
-                      Explanation: Because nums[0] + nums[1] == 9, we return [0,
-                      1].
-                    </p>
-                  </div>
-                </div>
+                {matchData?.questionData?.examples &&
+                  matchData.questionData.examples.length > 0 && (
+                    <div>
+                      <h4 className="text-md font-semibold text-white mb-2">
+                        Examples:
+                      </h4>
+                      {matchData.questionData.examples.map((example, idx) => (
+                        <div
+                          key={idx}
+                          className="bg-slate-900/50 rounded-lg p-3 code-font text-sm mb-3"
+                        >
+                          <p className="text-slate-300">
+                            <span className="text-emerald-400">Input:</span>{" "}
+                            {example.input}
+                          </p>
+                          <p className="text-slate-300">
+                            <span className="text-emerald-400">Output:</span>{" "}
+                            {example.output}
+                          </p>
+                          {example.explanation && (
+                            <p className="text-slate-400 mt-2">
+                              <span className="text-blue-400">
+                                Explanation:
+                              </span>{" "}
+                              {example.explanation}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
-                <div>
-                  <h4 className="text-md font-semibold text-white mb-2">
-                    Constraints:
-                  </h4>
-                  <ul className="list-disc list-inside text-sm text-slate-400 space-y-1">
-                    <li>2 ≤ nums.length ≤ 10⁴</li>
-                    <li>-10⁹ ≤ nums[i] ≤ 10⁹</li>
-                    <li>-10⁹ ≤ target ≤ 10⁹</li>
-                  </ul>
-                </div>
+                {matchData?.questionData?.constraints &&
+                  matchData.questionData.constraints.length > 0 && (
+                    <div>
+                      <h4 className="text-md font-semibold text-white mb-2">
+                        Constraints:
+                      </h4>
+                      <ul className="list-disc list-inside text-sm text-slate-400 space-y-1">
+                        {matchData.questionData.constraints.map(
+                          (constraint, idx) => (
+                            <li key={idx}>{constraint}</li>
+                          ),
+                        )}
+                      </ul>
+                    </div>
+                  )}
               </div>
             </div>
           </div>
@@ -319,7 +370,12 @@ export default function CodingArena() {
                     <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
                   </div>
                   <span className="code-font text-slate-400 text-sm ml-3">
-                    Solution.{language === "javascript" ? "js" : language}
+                    Solution.
+                    {language === "cpp"
+                      ? "cpp"
+                      : language === "javascript"
+                        ? "js"
+                        : language}
                   </span>
                 </div>
                 <select
@@ -327,17 +383,24 @@ export default function CodingArena() {
                   onChange={(e) => setLanguage(e.target.value)}
                   className="bg-slate-600/50 text-white code-font text-sm px-3 py-1.5 rounded border border-slate-500/50 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
-                  <option value="javascript">JavaScript</option>
-                  <option value="python">Python</option>
-                  <option value="java">Java</option>
                   <option value="cpp">C++</option>
+                  <option value="javascript" disabled>
+                    JavaScript (Coming Soon)
+                  </option>
+                  <option value="python" disabled>
+                    Python (Coming Soon)
+                  </option>
+                  <option value="java" disabled>
+                    Java (Coming Soon)
+                  </option>
                 </select>
               </div>
               <textarea
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="flex-1 w-full bg-slate-900/50 text-slate-100 code-font text-sm p-4 focus:outline-none resize-none"
+                className="flex-1 w-full bg-slate-900/50 text-slate-100 code-font text-sm p-4 focus:outline-none resize-none font-mono"
                 spellCheck={false}
+                placeholder="Write your solution here..."
               />
 
               {/* Submit Button */}

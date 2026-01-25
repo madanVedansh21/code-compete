@@ -7,6 +7,14 @@ import { isUserPresent } from "../redis/presence.redis.js";
 import { createMatch } from "../redis/match.redis.js";
 import { checkRateLimit } from "../redis/ratelimit.redis.js"; // still left to implement
 import { executeCode, runTestCases } from "../piston/apiWrapper.piston.js";
+import questionsArray from "../data/questions.json" with { type: "json" }; // this with is to tell the node modules that you are importing a json file
+import testCasesArray from "../data/testcases.json" with { type: "json" };
+
+/* for now i am importing directly from the json that i have made but in after testingg make a problem tables/collection and then fetch form there 
+   import {
+   getQuestions,
+   getTestCases,
+ } from "../controllers/matchmaking.controllers.js";*/
 
 export function matchmakingHandlers(io, socket) {
   const userId = socket.userId;
@@ -47,23 +55,26 @@ export function matchmakingHandlers(io, socket) {
       }
 
       // 4. CREATE MATCH
-      const match = await createMatch(p1, p2);
+      const matchData = await createMatch(p1, p2);
 
-      console.log(
-        ` MATCH CREATED → ${p1} vs ${p2} → matchId: ${match.matchId}`,
-      );
+      // console.log(
+      //   ` MATCH CREATED → ${p1} vs ${p2} → matchId: ${matchData.matchId}`,
+      // );
 
       // 5. Both players join shared match room
       // (we attach every open socket belonging to each user)
       io.sockets.sockets.forEach((s) => {
         if (s.userId === p1 || s.userId === p2) {
-          s.join(`match:${match.matchId}`);
+          s.join(`match:${matchData.matchId}`);
         }
       });
 
+      const questionData = questionsArray[1]; // hardcoded for now for index 1 ie question id 2
+      matchData.questionData = questionData;
+
       // 6. SEND MATCH START EVENT TO BOTH PLAYERS
-      io.to(`user:${p1}`).emit("match:start", match);
-      io.to(`user:${p2}`).emit("match:start", match);
+      io.to(`user:${p1}`).emit("match:start", matchData);
+      io.to(`user:${p2}`).emit("match:start", matchData);
     } catch (error) {
       console.error(" Error in queue:join handler:", error);
       socket.emit("queue:error", {

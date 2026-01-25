@@ -9,7 +9,7 @@ export const getQuestions = (req, res) => {
   try {
     // Generate random index (0 to questionsArray.length - 1)
     const randomIndex = Math.floor(Math.random() * questionsArray.length);
-    const singleQues = questionsArray[randomIndex];
+    const singleQues = questionsArray[randomIndex]; 
 
     return res.status(200).json({
       success: true,
