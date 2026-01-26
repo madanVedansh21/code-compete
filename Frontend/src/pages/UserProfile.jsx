@@ -6,6 +6,7 @@ import TopBar from "../components/home-page/TopBarUserP";
 import RatingGraph from "../components/profile-page/RatingGraph";
 import Heatmap from "../components/profile-page/Heatmap";
 import FriendRequestsModal from "../components/profile-page/FriendRequestsModal";
+import ConfirmRemoveFriendModal from "../components/ConfirmRemoveFriendModal";
 import {
   Mail,
   Calendar,
@@ -17,6 +18,7 @@ import {
   UserPlus,
   Users,
   Award,
+  UserX,
 } from "lucide-react";
 
 export default function UserProfile() {
@@ -45,6 +47,8 @@ export default function UserProfile() {
     requestSent: false,
   });
   const [sendingRequest, setSendingRequest] = useState(false);
+  const [removingFriend, setRemovingFriend] = useState(false);
+  const [showRemoveModal, setShowRemoveModal] = useState(false);
 
   // Compute isOwnProfile early to use in useEffects
   const isOwnProfile = useMemo(() => {
@@ -277,6 +281,45 @@ export default function UserProfile() {
     fetchCount();
   };
 
+  const handleRemoveFriend = async () => {
+    if (!profileUser || removingFriend) return;
+    setShowRemoveModal(true);
+  };
+
+  const confirmRemoveFriend = async () => {
+    if (!profileUser || removingFriend) return;
+
+    try {
+      setRemovingFriend(true);
+      const apiBaseUrl =
+        import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(`${apiBaseUrl}/api/user/removeFriend`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        credentials: "include",
+        body: JSON.stringify({ friendId: profileUser._id }),
+      });
+
+      if (res.ok) {
+        setFriendRequestStatus({ areFriends: false, requestSent: false });
+        setShowRemoveModal(false);
+      } else {
+        const error = await res.json();
+        alert(error.message || "Failed to remove friend");
+      }
+    } catch (error) {
+      console.error("Error removing friend:", error);
+      alert("Failed to remove friend");
+    } finally {
+      setRemovingFriend(false);
+    }
+  };
+
   if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center h-screen bg-[#1e1e20]">
@@ -356,9 +399,22 @@ export default function UserProfile() {
                 )}
               </button>
             ) : friendRequestStatus.areFriends ? (
-              <div className="absolute top-6 right-6 px-4 py-2 bg-emerald-500/20 text-emerald-400 rounded-lg z-10 flex items-center gap-2 border border-emerald-500/30">
-                <Users className="w-5 h-5" strokeWidth={2} />
-                <span className="text-sm font-medium">Friends</span>
+              <div className="absolute top-6 right-6 z-10 flex gap-2">
+                <div className="px-4 py-2 bg-emerald-500/20 text-emerald-400 rounded-lg flex items-center gap-2 border border-emerald-500/30">
+                  <Users className="w-5 h-5" strokeWidth={2} />
+                  <span className="text-sm font-medium">Friends</span>
+                </div>
+                <button
+                  onClick={handleRemoveFriend}
+                  disabled={removingFriend}
+                  className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-colors flex items-center gap-2 border border-red-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="Remove Friend"
+                >
+                  <UserX className="w-5 h-5" strokeWidth={2} />
+                  <span className="text-sm font-medium">
+                    {removingFriend ? "Removing..." : "Remove"}
+                  </span>
+                </button>
               </div>
             ) : friendRequestStatus.requestSent ? (
               <div className="absolute top-6 right-6 px-4 py-2 bg-slate-700/50 text-slate-400 rounded-lg z-10 flex items-center gap-2 border border-slate-600">
@@ -549,6 +605,15 @@ export default function UserProfile() {
           </div>
         </div>
       </div>
+
+      {/* Confirm Remove Friend Modal */}
+      <ConfirmRemoveFriendModal
+        isOpen={showRemoveModal}
+        onClose={() => setShowRemoveModal(false)}
+        onConfirm={confirmRemoveFriend}
+        friendName={profileUser?.fullName || ""}
+        isRemoving={removingFriend}
+      />
 
       {/* Friend Requests Modal */}
       <FriendRequestsModal

@@ -3,7 +3,7 @@ import LandingPage from "./pages/LandingPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import AuthCallback from "./pages/AuthCallback.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
-import GetFriends from "./components/home-page/GetFriends.jsx";
+import FriendsPage from "./pages/FriendsPage.jsx";
 import UserProfile from "./pages/UserProfile.jsx";
 import LeaderBoard from "./pages/LeaderBoard.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
@@ -18,7 +18,7 @@ function App() {
           path="/friends"
           element={
             <ProtectedRoute>
-              <GetFriends />
+              <FriendsPage />
             </ProtectedRoute>
           }
         />

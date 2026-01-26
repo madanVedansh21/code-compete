@@ -34,9 +34,9 @@ export default function MatchesHistory() {
     try {
       // console.log(
       //   "Making API request to:",
-      //   `/api/user/getMatchesHistory?page=1&limit=6`,
+      //   `/api/user/getMatchesHistory?page=1&limit=4`,
       // );
-      const res = await fetch(`/api/user/getMatchesHistory?page=1&limit=6`, {
+      const res = await fetch(`/api/user/getMatchesHistory?page=1&limit=4`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -179,10 +179,10 @@ export default function MatchesHistory() {
       </div>
 
       {/* See More Button */}
-      {matches.length > 0 && totalMatches > 6 && (
+      {matches.length > 0 && totalMatches > 4 && (
         <div className="mt-4 pt-4 border-t border-slate-700/50">
           <button
-            onClick={() => navigate("/match-history")}
+            onClick={() => navigate("/history")}
             className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-700/30 border border-slate-700/50 rounded-lg code-font text-xs text-slate-300 hover:bg-slate-700/50 transition-colors group"
           >
             View All Matches ({totalMatches})

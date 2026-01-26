@@ -6,6 +6,7 @@ import {
   updateUserImageUrl,
   getStreakCount,
   getFriendList,
+  removeFriendFromList,
   handleUserQuerySearch,
   getUserByParamId,
   getUserByName,
@@ -40,6 +41,7 @@ router.get("/getUserforFrontend", getUserObject); // for the frontend to get the
 router.post("/updateImgUrl", updateUserImageUrl); // to update the user image url
 router.get("/:id/streak", getStreakCount); // to get the streak count for a user
 router.get("/friendlist", getFriendList); // to get the friend list of the user
+router.post("/removeFriend", removeFriendFromList); // to remove a friend from the friend list
 router.get("/onlineFriends", getOnlineFriends); // to get online friends based on lastSeenAt
 router.get("/searchUser", handleUserQuerySearch); // to search users by query
 router.get("/getMatchesHistory", getUserMatchesHistory); // to get match history with pagination

@@ -188,23 +188,39 @@ export const removeFriendFromList = async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
+
+    const friend = await User.findById(friendId);
+    if (!friend) {
+      return res.status(404).json({ message: "Friend not found" });
+    }
+
     // check if the friend is in the user's friend list
     if (!user.friends.includes(friendId)) {
       return res
         .status(400)
         .json({ message: "Friend is not in your friend list" });
     }
+
+    // Remove friend from user's list
     user.friends = user.friends.filter(
       (frdId) => frdId.toString() !== friendId,
     );
     await user.save();
+
+    // Remove user from friend's list (bidirectional removal)
+    friend.friends = friend.friends.filter(
+      (frdId) => frdId.toString() !== userId,
+    );
+    await friend.save();
+
     return res.status(200).json({
       success: true,
       message: "Friend removed successfully",
     });
   } catch (error) {
+    console.error("Error in removeFriendFromList:", error);
     res
-      .send(500)
+      .status(500)
       .json({ message: "something went wrong while removing friend" });
   }
 };
