@@ -6,7 +6,7 @@ import User from "../models/user.models.js";
 
 export const getUserRatings = async (req, res) => {
   try {
-    const userId = req.params.id;
+    const userId = req.params.userId;
 
     const ratings = await RatingSnapshot.find(
       { user: userId },
@@ -29,7 +29,7 @@ export const getUserRatings = async (req, res) => {
 // the controller to get how many matches the user has played in a day
 export const getUserMatchesPerDay = async (req, res) => {
   try {
-    const userId = req.params.id;
+    const userId = req.params.userId;
 
     // Aggregate matches grouped by day using the efficient indexes
     const matchesPerDay = await Match.aggregate([

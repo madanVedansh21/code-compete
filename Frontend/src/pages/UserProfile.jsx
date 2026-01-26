@@ -3,6 +3,8 @@ import { useAuth } from "../context/AuthContext";
 import { useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../components/home-page/Sidebar";
 import TopBar from "../components/home-page/TopBarUserP";
+import RatingGraph from "../components/profile-page/RatingGraph";
+import Heatmap from "../components/profile-page/Heatmap";
 import {
   Mail,
   Calendar,
@@ -343,6 +345,16 @@ export default function UserProfile() {
                   </div>
                 </>
               )}
+            </div>
+
+            {/* Rating Graph */}
+            <div className="mb-8">
+              <RatingGraph userId={user._id} />
+            </div>
+
+            {/* Activity Heatmap */}
+            <div className="mb-8">
+              <Heatmap userId={user._id} />
             </div>
           </div>
         </div>
