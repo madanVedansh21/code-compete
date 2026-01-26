@@ -62,10 +62,6 @@ export default function Sidebar() {
         </nav>
 
         <div className="border-t border-slate-700/50 p-3">
-          <div className="mb-3">
-            <LogoutButton />
-          </div>
-
           <div className="flex items-center gap-2">
             <Link
               to="/profile"

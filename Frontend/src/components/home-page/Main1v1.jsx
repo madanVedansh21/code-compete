@@ -16,10 +16,11 @@ const Main1v1 = () => {
   const [matchFound, setMatchFound] = useState(null);
   const [showLoadingAnimation, setShowLoadingAnimation] = useState(false);
   const [dailyWins, setDailyWins] = useState(0);
+  const [totalMatches, setTotalMatches] = useState(0);
 
-  // Fetch daily wins count
+  // Fetch daily wins count and total matches
   useEffect(() => {
-    const fetchDailyWins = async () => {
+    const fetchStats = async () => {
       if (!user?._id) return;
 
       try {
@@ -27,6 +28,23 @@ const Main1v1 = () => {
           import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
         const token = localStorage.getItem("token");
 
+        // Fetch total matches from stats endpoint
+        const statsRes = await fetch(
+          `${apiBaseUrl}/api/user/stats/${user._id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            credentials: "include",
+          },
+        );
+
+        if (statsRes.ok) {
+          const statsData = await statsRes.json();
+          setTotalMatches(statsData.data?.totalMatches || 0);
+        }
+
+        // Fetch daily wins from match history
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
@@ -52,11 +70,11 @@ const Main1v1 = () => {
           setDailyWins(todayWins);
         }
       } catch (error) {
-        console.error("Error fetching daily wins:", error);
+        console.error("Error fetching stats:", error);
       }
     };
 
-    fetchDailyWins();
+    fetchStats();
   }, [user]);
 
   // Connect to Socket.IO server
@@ -235,7 +253,16 @@ const Main1v1 = () => {
             <Zap className="w-6 h-6 text-amber-400" strokeWidth={2} />
             <span className="code-font text-xs text-slate-400">Rating</span>
             <span className="code-font text-2xl text-white">
-              {user?.rating || 1000}
+              {user?.rating || 800}
+            </span>
+          </div>
+          <div className="flex flex-col items-center gap-2 p-4 bg-slate-800/40 rounded-lg">
+            <Users className="w-6 h-6 text-emerald-400" strokeWidth={2} />
+            <span className="code-font text-xs text-slate-400">
+              Total Matches
+            </span>
+            <span className="code-font text-2xl text-white">
+              {totalMatches}
             </span>
           </div>
         </div>
