@@ -22,28 +22,28 @@ export default function LoadingAnimation({ matchData, onComplete }) {
         const apiBaseUrl =
           import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
 
-        console.log("[LoadingAnimation] Fetching player details...");
-        console.log("[LoadingAnimation] Match data:", matchData);
-        console.log("[LoadingAnimation] API Base URL:", apiBaseUrl);
+        // console.log("[LoadingAnimation] Fetching player details...");
+        // console.log("[LoadingAnimation] Match data:", matchData);
+        // console.log("[LoadingAnimation] API Base URL:", apiBaseUrl);
 
         if (matchData?.p1) {
           const url1 = `${apiBaseUrl}/api/user/getuser/${matchData.p1}`;
-          console.log("[LoadingAnimation] Fetching Player 1 from:", url1);
+          // console.log("[LoadingAnimation] Fetching Player 1 from:", url1);
 
           const res1 = await fetch(url1, {
             credentials: "include",
           });
 
-          console.log(
-            "[LoadingAnimation] Player 1 response status:",
-            res1.status,
-          );
+          // console.log(
+          //   "[LoadingAnimation] Player 1 response status:",
+          //   res1.status,
+          // );
           const data1 = await res1.json();
-          console.log("[LoadingAnimation] Player 1 data:", data1);
+          // console.log("[LoadingAnimation] Player 1 data:", data1);
 
           if (data1.success) {
             setPlayer1Data(data1.data);
-            console.log("[LoadingAnimation] Player 1 data set:", data1.data);
+            // console.log("[LoadingAnimation] Player 1 data set:", data1.data);
           } else {
             console.error("[LoadingAnimation] Player 1 fetch failed:", data1);
           }
@@ -51,21 +51,21 @@ export default function LoadingAnimation({ matchData, onComplete }) {
 
         if (matchData?.p2) {
           const url2 = `${apiBaseUrl}/api/user/getuser/${matchData.p2}`;
-          console.log("[LoadingAnimation] Fetching Player 2 from:", url2);
+          // console.log("[LoadingAnimation] Fetching Player 2 from:", url2);
 
           const res2 = await fetch(url2, {
             credentials: "include",
           });
 
-          console.log(
-            "[LoadingAnimation] Player 2 response status:",
-            res2.status,
-          );
+          // console.log(
+          //   "[LoadingAnimation] Player 2 response status:",
+          //   res2.status,
+          // );
           const data2 = await res2.json();
-          console.log("[LoadingAnimation] Player 2 data:", data2);
+          // console.log("[LoadingAnimation] Player 2 data:", data2);
 
           if (data2.success) {
-            setPlayer2Data(data2.data);
+            // setPlayer2Data(data2.data);
             console.log("[LoadingAnimation] Player 2 data set:", data2.data);
           } else {
             console.error("[LoadingAnimation] Player 2 fetch failed:", data2);
@@ -275,7 +275,7 @@ export default function LoadingAnimation({ matchData, onComplete }) {
                   <div>
                     <p className="text-slate-500 text-xs">Match ID</p>
                     <p className="code-font text-white text-sm font-medium">
-                      {matchData?.matchId?.slice(0, 8) || "XXXXXXXX"}
+                      {matchData?.problemTittle || "N/A"}
                     </p>
                   </div>
                 </div>

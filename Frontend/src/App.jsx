@@ -46,6 +46,14 @@ function App() {
           }
         />
         <Route
+          path="/profile/:fullName"
+          element={
+            <ProtectedRoute>
+              <UserProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/leaderboard"
           element={
             <ProtectedRoute>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../components/home-page/Sidebar";
 import TopBar from "../components/home-page/TopBarUserP";
 import {
@@ -16,27 +16,118 @@ import {
 } from "lucide-react";
 
 export default function UserProfile() {
-  const { user, loading } = useAuth();
+  const { user: loggedInUser, loading: authLoading } = useAuth();
+  const { fullName } = useParams();
   const navigate = useNavigate();
+  const [profileUser, setProfileUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [stats, setStats] = useState({
-    totalMatches: 15,
-    victories: 9,
-    defeats: 6,
-    winRate: 60,
-    avgRating: 8,
-    bestStreak: 5,
-    currentStreak: 1,
-    matchesThisWeek: 15,
-    weeklyChange: 100,
+    totalMatches: 0,
+    victories: 0,
+    defeats: 0,
+    winRate: 0,
+    avgRating: 0,
+    bestStreak: 0,
+    currentStreak: 0,
+    matchesThisWeek: 0,
+    weeklyChange: 0,
   });
+  const [statsLoading, setStatsLoading] = useState(true);
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!authLoading && !loggedInUser) {
       navigate("/");
     }
-  }, [user, loading, navigate]);
+  }, [loggedInUser, authLoading, navigate]);
 
-  if (loading) {
+  // Fetch profile data
+  useEffect(() => {
+    const fetchProfileData = async () => {
+      if (authLoading) return;
+
+      try {
+        setLoading(true);
+        setError(null);
+
+        // If no fullName param, show logged in user's profile
+        if (!fullName) {
+          setProfileUser(loggedInUser);
+          setLoading(false);
+          return;
+        }
+
+        // Fetch other user's profile by fullName
+        const apiBaseUrl =
+          import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+        const token = localStorage.getItem("token");
+
+        const res = await fetch(
+          `${apiBaseUrl}/api/user/getuserbyname/${encodeURIComponent(fullName)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            credentials: "include",
+          },
+        );
+
+        if (!res.ok) {
+          throw new Error("User not found");
+        }
+
+        const data = await res.json();
+        setProfileUser(data.data);
+      } catch (err) {
+        console.error("Error fetching profile:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfileData();
+  }, [fullName, loggedInUser, authLoading]);
+
+  // Fetch user statistics
+  useEffect(() => {
+    const fetchUserStats = async () => {
+      if (authLoading || loading) return;
+
+      const user = profileUser || loggedInUser;
+      if (!user || !user._id) return;
+
+      try {
+        setStatsLoading(true);
+        const apiBaseUrl =
+          import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+        const token = localStorage.getItem("token");
+
+        const res = await fetch(`${apiBaseUrl}/api/user/stats/${user._id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          credentials: "include",
+        });
+
+        if (!res.ok) {
+          throw new Error("Failed to fetch stats");
+        }
+
+        const data = await res.json();
+        setStats(data.data);
+      } catch (err) {
+        console.error("Error fetching stats:", err);
+        // Keep default stats on error
+      } finally {
+        setStatsLoading(false);
+      }
+    };
+
+    fetchUserStats();
+  }, [profileUser, loggedInUser, authLoading, loading]);
+
+  if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center h-screen bg-[#1e1e20]">
         <div className="inline-block w-8 h-8 border-4 border-slate-600 border-t-emerald-500 rounded-full animate-spin"></div>
@@ -44,7 +135,32 @@ export default function UserProfile() {
     );
   }
 
-  if (!user) return null;
+  if (!loggedInUser) return null;
+
+  if (error) {
+    return (
+      <div className="w-full h-screen">
+        <Sidebar />
+        <div className="ml-56 flex flex-col h-screen">
+          <TopBar />
+          <div className="flex-1 bg-[#1e1e20] flex items-center justify-center">
+            <div className="text-center">
+              <p className="text-red-400 text-xl mb-4">{error}</p>
+              <button
+                onClick={() => navigate("/dashboard")}
+                className="px-6 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors"
+              >
+                Back to Dashboard
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const user = profileUser || loggedInUser;
+  const isOwnProfile = !fullName || user._id === loggedInUser._id;
 
   const joinedDate = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString("en-US", {
@@ -61,12 +177,14 @@ export default function UserProfile() {
         <div className="flex-1 bg-[#1e1e20] overflow-y-auto">
           {/* Hero Section */}
           <div className="bg-linear-to-br from-emerald-500 to-emerald-600 px-8 py-12 relative">
-            <button
-              onClick={() => navigate("/settings")}
-              className="absolute top-6 right-6 p-2 hover:bg-white/10 rounded-lg transition-colors"
-            >
-              <Settings className="w-5 h-5 text-white" strokeWidth={2} />
-            </button>
+            {isOwnProfile && (
+              <button
+                onClick={() => navigate("/settings")}
+                className="absolute top-6 right-6 p-2 hover:bg-white/10 rounded-lg transition-colors"
+              >
+                <Settings className="w-5 h-5 text-white" strokeWidth={2} />
+              </button>
+            )}
 
             <div className="max-w-350 mx-auto flex items-end gap-6">
               {/* Avatar */}
@@ -120,177 +238,111 @@ export default function UserProfile() {
                 Track your competitive coding journey
               </p>
 
-              {/* Stats Grid - Top Row */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-                {/* Total Matches */}
-                <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center">
-                      <Swords
-                        className="w-6 h-6 text-blue-400"
-                        strokeWidth={2}
-                      />
-                    </div>
-                    <div>
-                      <p className="text-slate-400 text-sm">Total Matches</p>
+              {statsLoading ? (
+                <div className="flex items-center justify-center py-20">
+                  <div className="inline-block w-8 h-8 border-4 border-slate-600 border-t-emerald-500 rounded-full animate-spin"></div>
+                </div>
+              ) : (
+                <>
+                  {/* Stats Grid - Unified Layout */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-4">
+                    {/* Total Matches */}
+                    <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-7 flex flex-col items-center shadow-md">
+                      <div className="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center mb-3">
+                        <Swords
+                          className="w-6 h-6 text-blue-400"
+                          strokeWidth={2}
+                        />
+                      </div>
+                      <p className="text-slate-400 text-sm mb-1">
+                        Total Matches
+                      </p>
                       <p className="code-font text-3xl text-white font-bold">
                         {stats.totalMatches}
                       </p>
                     </div>
-                  </div>
-                </div>
-
-                {/* Victories */}
-                <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 bg-emerald-500/10 rounded-lg flex items-center justify-center">
-                      <Trophy
-                        className="w-6 h-6 text-emerald-400"
-                        strokeWidth={2}
-                      />
-                    </div>
-                    <div>
-                      <p className="text-slate-400 text-sm">Victories</p>
+                    {/* Victories */}
+                    <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-7 flex flex-col items-center shadow-md">
+                      <div className="w-12 h-12 bg-emerald-500/10 rounded-lg flex items-center justify-center mb-3">
+                        <Trophy
+                          className="w-6 h-6 text-emerald-400"
+                          strokeWidth={2}
+                        />
+                      </div>
+                      <p className="text-slate-400 text-sm mb-1">Victories</p>
                       <p className="code-font text-3xl text-white font-bold">
                         {stats.victories}
                       </p>
                     </div>
-                  </div>
-                </div>
-
-                {/* Defeats */}
-                <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 bg-red-500/10 rounded-lg flex items-center justify-center">
-                      <Target
-                        className="w-6 h-6 text-red-400"
-                        strokeWidth={2}
-                      />
-                    </div>
-                    <div>
-                      <p className="text-slate-400 text-sm">Defeats</p>
+                    {/* Defeats */}
+                    <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-7 flex flex-col items-center shadow-md">
+                      <div className="w-12 h-12 bg-red-500/10 rounded-lg flex items-center justify-center mb-3">
+                        <Target
+                          className="w-6 h-6 text-red-400"
+                          strokeWidth={2}
+                        />
+                      </div>
+                      <p className="text-slate-400 text-sm mb-1">Defeats</p>
                       <p className="code-font text-3xl text-white font-bold">
                         {stats.defeats}
                       </p>
                     </div>
-                  </div>
-                </div>
-
-                {/* Win Rate */}
-                <div className="bg-linear-to-br from-purple-900/40 to-purple-800/20 rounded-xl border border-purple-500/30 p-6">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
-                      <TrendingUp
-                        className="w-6 h-6 text-purple-400"
-                        strokeWidth={2}
-                      />
+                    {/* Win Rate & Streaks */}
+                    <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-7 flex flex-col items-center shadow-md w-full">
+                      <div className="flex w-full justify-between mb-3">
+                        <div className="flex items-center gap-2">
+                          <Trophy
+                            className="w-5 h-5 text-emerald-400"
+                            strokeWidth={2}
+                          />
+                          <span className="code-font text-xs text-slate-400 uppercase tracking-wider">
+                            Win Rate
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Flame
+                            className="w-5 h-5 text-orange-400"
+                            strokeWidth={2}
+                          />
+                          <span className="code-font text-xs text-slate-400 uppercase tracking-wider">
+                            Best Streak
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex w-full justify-between items-end mb-2">
+                        <div>
+                          <p className="code-font text-2xl text-white font-bold mb-1">
+                            {stats.winRate}%
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <span className="code-font text-sm text-emerald-400">
+                              {stats.victories}W
+                            </span>
+                            <span className="code-font text-sm text-red-400">
+                              {stats.defeats}L
+                            </span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="code-font text-2xl text-white font-bold mb-1">
+                            {stats.bestStreak}
+                          </p>
+                          <span className="text-slate-400 text-xs">
+                            Current: {stats.currentStreak}
+                          </span>
+                        </div>
+                      </div>
+                      {/* Progress Bar */}
+                      <div className="w-full bg-slate-700/50 rounded-full h-2 overflow-hidden mt-2">
+                        <div
+                          className="bg-linear-to-r from-emerald-500 to-emerald-400 h-full rounded-full transition-all duration-500"
+                          style={{ width: `${stats.winRate}%` }}
+                        ></div>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-purple-300 text-sm">Win Rate</p>
-                      <p className="code-font text-3xl text-white font-bold">
-                        {stats.winRate}%
-                      </p>
-                    </div>
                   </div>
-                </div>
-              </div>
-
-              {/* Detailed Stats Grid - Bottom Row */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {/* Total Matches Detail */}
-                <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Swords className="w-5 h-5 text-blue-400" strokeWidth={2} />
-                    <span className="code-font text-xs text-slate-400 uppercase tracking-wider">
-                      Total Matches
-                    </span>
-                  </div>
-                  <p className="code-font text-3xl text-white font-bold mb-2">
-                    {stats.matchesThisWeek}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <span className="text-emerald-400 text-sm">
-                      +{stats.weeklyChange}% this week
-                    </span>
-                  </div>
-                  <div className="mt-2 flex items-center gap-1">
-                    <TrendingUp
-                      className="w-3 h-3 text-emerald-400"
-                      strokeWidth={2}
-                    />
-                    <span className="code-font text-xs text-emerald-400">
-                      +100%
-                    </span>
-                  </div>
-                </div>
-
-                {/* Win Rate Detail */}
-                <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Trophy
-                      className="w-5 h-5 text-emerald-400"
-                      strokeWidth={2}
-                    />
-                    <span className="code-font text-xs text-slate-400 uppercase tracking-wider">
-                      Win Rate
-                    </span>
-                  </div>
-                  <p className="code-font text-3xl text-white font-bold mb-2">
-                    {stats.winRate}%
-                  </p>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="code-font text-sm text-emerald-400">
-                      {stats.victories}W
-                    </span>
-                    <span className="code-font text-sm text-red-400">
-                      {stats.defeats}L
-                    </span>
-                  </div>
-                  {/* Progress Bar */}
-                  <div className="w-full bg-slate-700/50 rounded-full h-2 overflow-hidden">
-                    <div
-                      className="bg-linear-to-r from-emerald-500 to-emerald-400 h-full rounded-full transition-all duration-500"
-                      style={{ width: `${stats.winRate}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                {/* Avg Rating */}
-                <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <TrendingUp
-                      className="w-5 h-5 text-blue-400"
-                      strokeWidth={2}
-                    />
-                    <span className="code-font text-xs text-slate-400 uppercase tracking-wider">
-                      Avg Rating
-                    </span>
-                  </div>
-                  <p className="code-font text-3xl text-white font-bold mb-2">
-                    +{stats.avgRating}
-                  </p>
-                  <span className="text-slate-400 text-sm">per match</span>
-                </div>
-
-                {/* Best Streak */}
-                <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Flame
-                      className="w-5 h-5 text-orange-400"
-                      strokeWidth={2}
-                    />
-                    <span className="code-font text-xs text-slate-400 uppercase tracking-wider">
-                      Best Streak
-                    </span>
-                  </div>
-                  <p className="code-font text-3xl text-white font-bold mb-2">
-                    {stats.bestStreak}
-                  </p>
-                  <span className="text-slate-400 text-sm">
-                    Current: {stats.currentStreak}
-                  </span>
-                </div>
-              </div>
+                </>
+              )}
             </div>
           </div>
         </div>

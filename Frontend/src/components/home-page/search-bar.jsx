@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "../../context/AuthContext";
+import { useNavigate } from "react-router-dom";
 import { Search, X, User } from "lucide-react";
 
 export default function SearchBar() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -111,9 +113,9 @@ export default function SearchBar() {
                   key={result._id}
                   className="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-700/30 transition-colors text-left"
                   onClick={() => {
-                    // Navigate to user profile or handle selection
-                    console.log("Selected user:", result);
                     setIsOpen(false);
+                    // Navigate to selected user's profile
+                    navigate(`/profile/${result.fullName}`);
                   }}
                 >
                   <div className="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center shrink-0 ring-2 ring-slate-700">

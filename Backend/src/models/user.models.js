@@ -24,7 +24,7 @@ const userSchema = new Schema(
       type: Number,
       default: 800,
     },
-    streakeDetails: {
+    streakDetails: {
       currentStreak: {
         type: Number,
         default: 0,
@@ -32,6 +32,10 @@ const userSchema = new Schema(
       longestStreak: {
         type: Number,
         default: 0,
+      },
+      hasSolvedToday: {
+        type: Boolean,
+        default: false,
       },
     },
     avatarUrl: {

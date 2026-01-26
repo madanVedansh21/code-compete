@@ -127,9 +127,6 @@ export default function MatchesHistory() {
                     <p className="code-font text-xs text-slate-200 truncate">
                       vs {match.opponentName}
                     </p>
-                    <p className="text-xs text-slate-500">
-                      {match.problemTitle || "Problem N/A"}
-                    </p>
                   </div>
                 </div>
 

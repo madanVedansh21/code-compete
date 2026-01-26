@@ -33,3 +33,41 @@ export const createWeeklyRatingSnapshotsJob = async () => {
     }
   }
 };
+
+export const resetDailyStreakFlagsJob = async () => {
+  try {
+    // 1. For users whose currentStreak >= longestStreak, update longestStreak
+    await User.updateMany(
+      {
+        $expr: {
+          $gte: [
+            "$streakDetails.currentStreak",
+            "$streakDetails.longestStreak",
+          ],
+        },
+      },
+      [
+        {
+          $set: {
+            "streakDetails.longestStreak": "$streakDetails.currentStreak",
+          },
+        },
+      ],
+    );
+
+    // 2. For users who have not solved today, reset their currentStreak to 0
+    await User.updateMany(
+      { "streakDetails.hasSolvedToday": false },
+      { $set: { "streakDetails.currentStreak": 0 } },
+    );
+
+    // 3. Reset hasSolvedToday to false for all users
+    await User.updateMany(
+      { "streakDetails.hasSolvedToday": true },
+      { $set: { "streakDetails.hasSolvedToday": false } },
+    );
+  } catch (err) {
+    console.error("Error resetting daily streak flags:", err);
+    throw err;
+  }
+};

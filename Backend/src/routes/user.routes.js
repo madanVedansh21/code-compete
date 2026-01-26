@@ -8,16 +8,20 @@ import {
   getFriendList,
   handleUserQuerySearch,
   getUserByParamId,
+  getUserByName,
   getUserMatchesPerDay,
   getUserMatchesHistory,
   updateLastSeen,
   getOnlineFriends,
   getLeaderboardData,
+  getUserStats,
 } from "../controllers/user.controllers.js";
 const router = express.Router();
 
 // *--------- PUBLIC USER ROUTES (No Auth Required) ---------* //
 router.get("/getuser/:id", getUserByParamId); // to get a user object by id - PUBLIC for viewing profiles
+router.get("/getuserbyname/:fullName", getUserByName); // to get a user object by fullName - PUBLIC for viewing profiles
+router.get("/stats/:userId", getUserStats); // to get user statistics for profile page - PUBLIC
 
 // *--------- PROTECTED USER ROUTES (Auth Required) ---------* //
 // Update last seen middleware applied to all protected routes

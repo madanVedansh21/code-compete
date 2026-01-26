@@ -13,7 +13,8 @@ export async function createMatch(p1, p2) {
     p2,
     status: "pending",
     startedAt: Date.now(),
-    problemId: null, // will be assigned later
+    problemId: 2, // for testing purposes taking hardcoded value
+    problemTitle: "Add Two Numbers", // will be assigned later
   };
 
   // Save to Redis as JSON

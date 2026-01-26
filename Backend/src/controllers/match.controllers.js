@@ -65,15 +65,69 @@ export async function completeMatch(player1Id, player2Id, winnerId) {
         ratingChanges.p1Change = loserChange;
         ratingChanges.p2Change = winnerChange;
       }
-
-      // Update user ratings in database
-      await User.findByIdAndUpdate(player1Id, { rating: updatedRatingPlayer1 });
-      await User.findByIdAndUpdate(player2Id, { rating: updatedRatingPlayer2 });
     } else {
       // Draw - no rating change
       updatedRatingPlayer1 = oldRatingPlayer1;
       updatedRatingPlayer2 = oldRatingPlayer2;
     }
+
+    // Streak logic for both players
+    console.log("updating streaks ");
+    console.log(
+      "Player 1 hasSolvedToday:",
+      player1.streakDetails.hasSolvedToday,
+    );
+    console.log(
+      "Player 2 hasSolvedToday:",
+      player2.streakDetails.hasSolvedToday,
+    );
+
+    const streakUpdates = [];
+
+    // For player 1
+    if (!player1.streakDetails.hasSolvedToday) {
+      const newCurrentStreak = player1.streakDetails.currentStreak + 1;
+      const updateObj = {
+        $inc: { "streakDetails.currentStreak": 1 },
+        $set: { "streakDetails.hasSolvedToday": true },
+      };
+
+      // Update longestStreak if new currentStreak is greater
+      if (newCurrentStreak > player1.streakDetails.longestStreak) {
+        updateObj.$set["streakDetails.longestStreak"] = newCurrentStreak;
+      }
+
+      streakUpdates.push(User.findByIdAndUpdate(player1Id, updateObj));
+      console.log("player 1 streak updated - new streak:", newCurrentStreak);
+    } else {
+      console.log("player 1 already solved today");
+    }
+
+    // For player 2
+    if (!player2.streakDetails.hasSolvedToday) {
+      const newCurrentStreak = player2.streakDetails.currentStreak + 1;
+      const updateObj = {
+        $inc: { "streakDetails.currentStreak": 1 },
+        $set: { "streakDetails.hasSolvedToday": true },
+      };
+
+      // Update longestStreak if new currentStreak is greater
+      if (newCurrentStreak > player2.streakDetails.longestStreak) {
+        updateObj.$set["streakDetails.longestStreak"] = newCurrentStreak;
+      }
+
+      streakUpdates.push(User.findByIdAndUpdate(player2Id, updateObj));
+      console.log("player 2 streak updated - new streak:", newCurrentStreak);
+    } else {
+      console.log("player 2 already solved today");
+    }
+
+    // Update user ratings in database
+    await Promise.all([
+      User.findByIdAndUpdate(player1Id, { rating: updatedRatingPlayer1 }),
+      User.findByIdAndUpdate(player2Id, { rating: updatedRatingPlayer2 }),
+      ...streakUpdates,
+    ]);
 
     // Create match record
     const match = await Match.create({

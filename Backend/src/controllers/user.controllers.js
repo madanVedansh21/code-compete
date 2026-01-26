@@ -212,15 +212,14 @@ export const removeFriendFromList = async (req, res) => {
 export const getStreakCount = async (req, res) => {
   try {
     const userId = req.params.id;
-    const user = await User.findById(userId).select("streakeDetails");
+    const user = await User.findById(userId).select("streakDetails");
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
     return res.status(200).json({
       success: true,
       data: {
-        streakCount: user.streakCount,
-        lastActiveDate: user.lastActiveDate,
+        streakCount: user.streakDetails.currentStreak,
       },
     });
   } catch (error) {
@@ -311,7 +310,7 @@ export const getUserByParamId = async (req, res) => {
     console.log("getUserByParamId called with id:", req.params.id);
     const userId = req.params.id;
     const user = await User.findById(userId).select(
-      "_id fullName email rating avatarUrl",
+      "_id fullName email rating avatarUrl createdAt",
     );
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -322,6 +321,27 @@ export const getUserByParamId = async (req, res) => {
     });
   } catch (error) {
     console.error("Error in getUserByParamId:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+// Get user by fullName
+export const getUserByName = async (req, res) => {
+  try {
+    console.log("getUserByName called with name:", req.params.fullName);
+    const fullName = req.params.fullName;
+    const user = await User.findOne({ fullName: fullName }).select(
+      "_id fullName email rating avatarUrl createdAt",
+    );
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    return res.status(200).json({
+      success: true,
+      data: user,
+    });
+  } catch (error) {
+    console.error("Error in getUserByName:", error);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
@@ -434,6 +454,114 @@ export const searchUserByName = async (req, res) => {
     return res.status(200).json(users);
   } catch (error) {
     console.error("Error in searchUserByName:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+// Get user statistics for profile page
+export const getUserStats = async (req, res) => {
+  try {
+    const userId = req.params.userId;
+
+    // Verify user exists
+    const user = await User.findById(userId).select("streakDetails");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Get all matches for this user
+    const matches = await Match.find({
+      $or: [
+        { player1: new mongoose.Types.ObjectId(userId) },
+        { player2: new mongoose.Types.ObjectId(userId) },
+      ],
+    }).sort({ playedAt: -1 });
+
+    const totalMatches = matches.length;
+
+    // Calculate victories and defeats
+    let victories = 0;
+    let defeats = 0;
+    let totalRatingChange = 0;
+
+    matches.forEach((match) => {
+      const isPlayer1 = match.player1.toString() === userId;
+
+      if (match.winner) {
+        if (match.winner.toString() === userId) {
+          victories++;
+        } else {
+          defeats++;
+        }
+      }
+
+      // Calculate rating change for this match
+      if (isPlayer1 && match.updatedRatingPlayer1) {
+        // For player1, we need to find their rating before this match
+        // Rating change is the difference between updated rating and previous
+        const ratingChange = match.updatedRatingPlayer1;
+        totalRatingChange += ratingChange;
+      } else if (!isPlayer1 && match.updatedRatingPlayer2) {
+        const ratingChange = match.updatedRatingPlayer2;
+        totalRatingChange += ratingChange;
+      }
+    });
+
+    // Calculate win rate
+    const winRate =
+      totalMatches > 0 ? Math.round((victories / totalMatches) * 100) : 0;
+
+    // Calculate average rating (approximate based on current rating)
+    const avgRating =
+      totalMatches > 0 ? Math.round(totalRatingChange / totalMatches) : 0;
+
+    // Get matches this week
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+    const matchesThisWeek = matches.filter(
+      (match) => new Date(match.playedAt) >= oneWeekAgo,
+    ).length;
+
+    // Get matches last week for weekly change calculation
+    const twoWeeksAgo = new Date();
+    twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+
+    const matchesLastWeek = matches.filter((match) => {
+      const matchDate = new Date(match.playedAt);
+      return matchDate >= twoWeeksAgo && matchDate < oneWeekAgo;
+    }).length;
+
+    // Calculate weekly change percentage
+    const weeklyChange =
+      matchesLastWeek > 0
+        ? Math.round(
+            ((matchesThisWeek - matchesLastWeek) / matchesLastWeek) * 100,
+          )
+        : matchesThisWeek > 0
+          ? 100
+          : 0;
+
+    // Get streak info from user model
+    const bestStreak = user.streakDetails?.longestStreak || 0;
+    const currentStreak = user.streakDetails?.currentStreak || 0;
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        totalMatches,
+        victories,
+        defeats,
+        winRate,
+        avgRating,
+        bestStreak,
+        currentStreak,
+        matchesThisWeek,
+        weeklyChange,
+      },
+    });
+  } catch (error) {
+    console.error("Error in getUserStats:", error);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
