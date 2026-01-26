@@ -15,6 +15,49 @@ const Main1v1 = () => {
   const [isConnecting, setIsConnecting] = useState(false);
   const [matchFound, setMatchFound] = useState(null);
   const [showLoadingAnimation, setShowLoadingAnimation] = useState(false);
+  const [dailyWins, setDailyWins] = useState(0);
+
+  // Fetch daily wins count
+  useEffect(() => {
+    const fetchDailyWins = async () => {
+      if (!user?._id) return;
+
+      try {
+        const apiBaseUrl =
+          import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+        const token = localStorage.getItem("token");
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const res = await fetch(
+          `${apiBaseUrl}/api/user/getMatchesHistory?page=1&limit=100`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            credentials: "include",
+          },
+        );
+
+        if (res.ok) {
+          const data = await res.json();
+          const todayWins = data.matches.filter((match) => {
+            const matchDate = new Date(match.playedAt);
+            matchDate.setHours(0, 0, 0, 0);
+            return (
+              match.result === "win" && matchDate.getTime() === today.getTime()
+            );
+          }).length;
+          setDailyWins(todayWins);
+        }
+      } catch (error) {
+        console.error("Error fetching daily wins:", error);
+      }
+    };
+
+    fetchDailyWins();
+  }, [user]);
 
   // Connect to Socket.IO server
   const connectWebSocket = () => {
@@ -186,14 +229,7 @@ const Main1v1 = () => {
               className="w-10 h-10 object-contain"
             />
             <span className="code-font text-xs text-slate-400">Wins Today</span>
-            <span className="code-font text-2xl text-white">
-              {user?.wins || 0}
-            </span>
-          </div>
-          <div className="flex flex-col items-center gap-2 p-4 bg-slate-800/40 rounded-lg">
-            <Users className="w-6 h-6 text-blue-400" strokeWidth={2} />
-            <span className="code-font text-xs text-slate-400">Online</span>
-            <span className="code-font text-2xl text-white">127</span>
+            <span className="code-font text-2xl text-white">{dailyWins}</span>
           </div>
           <div className="flex flex-col items-center gap-2 p-4 bg-slate-800/40 rounded-lg">
             <Zap className="w-6 h-6 text-amber-400" strokeWidth={2} />

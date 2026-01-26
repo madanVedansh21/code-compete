@@ -6,6 +6,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import GetFriends from "./components/home-page/GetFriends.jsx";
 import UserProfile from "./pages/UserProfile.jsx";
 import LeaderBoard from "./pages/LeaderBoard.jsx";
+import HistoryPage from "./pages/HistoryPage.jsx";
 import CodingArena from "./components/duel-related/CodingArena.jsx";
 import MatchEnded from "./components/duel-related/MatchEnded.jsx";
 function App() {
@@ -58,6 +59,14 @@ function App() {
           element={
             <ProtectedRoute>
               <LeaderBoard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/history"
+          element={
+            <ProtectedRoute>
+              <HistoryPage />
             </ProtectedRoute>
           }
         />

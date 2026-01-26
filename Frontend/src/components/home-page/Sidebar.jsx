@@ -18,9 +18,9 @@ export default function Sidebar() {
   const location = useLocation();
 
   const navItems = [
+    { icon: Trophy, label: "Home", path: "/dashboard" },
     { icon: Trophy, label: "Leaderboard", path: "/leaderboard" },
     { icon: Users, label: "Friends", path: "/friends" },
-    { icon: Code2, label: "1v1 Duel", path: "/duel" },
     { icon: History, label: "History", path: "/history" },
   ];
 
@@ -79,12 +79,6 @@ export default function Sidebar() {
             <button className="p-1.5 hover:bg-slate-700/30 rounded relative">
               <Bell className="w-4.25 h-4.25 text-slate-400" strokeWidth={2} />
               {/* // todo remaining to show the count of notifications */}
-            </button>
-            <button className="p-1.5 hover:bg-slate-700/30 rounded">
-              <Settings
-                className="w-4.25 h-4.25 text-slate-400"
-                strokeWidth={2}
-              />
             </button>
           </div>
         </div>

@@ -48,6 +48,19 @@ const userSchema = new Schema(
         ref: "User",
       },
     ],
+    friendRequests: [
+      {
+        from: {
+          type: Schema.Types.ObjectId,
+          ref: "User",
+          required: true,
+        },
+        createdAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
     lastSeenAt: {
       type: Date,
       default: Date.now,

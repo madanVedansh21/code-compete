@@ -15,6 +15,12 @@ import {
   getOnlineFriends,
   getLeaderboardData,
   getUserStats,
+  sendFriendRequest,
+  getFriendRequests,
+  getPendingRequestsCount,
+  acceptFriendRequest,
+  rejectFriendRequest,
+  checkFriendRequestStatus,
 } from "../controllers/user.controllers.js";
 const router = express.Router();
 
@@ -38,4 +44,13 @@ router.get("/onlineFriends", getOnlineFriends); // to get online friends based o
 router.get("/searchUser", handleUserQuerySearch); // to search users by query
 router.get("/getMatchesHistory", getUserMatchesHistory); // to get match history with pagination
 router.get("/leaderboard/data", getLeaderboardData); // to get leaderboard data
+
+// Friend Request Routes
+router.post("/friend-request/:userId", sendFriendRequest); // to send a friend request to another user
+router.get("/friend-requests", getFriendRequests); // to get all pending friend requests
+router.get("/friend-requests/count", getPendingRequestsCount); // to get count of pending requests
+router.post("/friend-request/accept/:requestId", acceptFriendRequest); // to accept a friend request
+router.post("/friend-request/reject/:requestId", rejectFriendRequest); // to reject a friend request
+router.get("/friend-request/status/:userId", checkFriendRequestStatus); // to check if request sent or already friends
+
 export default router;

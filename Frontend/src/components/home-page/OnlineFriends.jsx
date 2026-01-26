@@ -51,11 +51,6 @@ export default function OnlineFriends() {
     }
   }, [user]);
 
-  const handleChallenge = (friend) => {
-    console.log("Challenging friend:", friend);
-    // TODO: Implement challenge logic
-  };
-
   const handleImageError = (e) => {
     e.target.src = "/profile.png";
   };
@@ -134,18 +129,6 @@ export default function OnlineFriends() {
                   </div>
                 </div>
               </div>
-
-              {/* Challenge Button */}
-              <button
-                onClick={() => handleChallenge(friend)}
-                className="w-full py-2 bg-emerald-600/80 hover:bg-emerald-600 rounded-lg code-font text-xs text-white font-semibold transition-all flex items-center justify-center gap-2 group"
-              >
-                <Swords
-                  className="w-3.5 h-3.5 group-hover:scale-110 transition-transform"
-                  strokeWidth={2}
-                />
-                Challenge
-              </button>
             </div>
           ))
         )}

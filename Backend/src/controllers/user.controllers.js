@@ -565,3 +565,197 @@ export const getUserStats = async (req, res) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
+// Friend Request Controllers
+export const sendFriendRequest = async (req, res) => {
+  try {
+    const fromUserId = req.userId; // logged in user sending the request
+    const toUserId = req.params.userId; // user receiving the request
+
+    if (fromUserId === toUserId) {
+      return res
+        .status(400)
+        .json({ message: "You cannot send a friend request to yourself" });
+    }
+
+    const fromUser = await User.findById(fromUserId);
+    const toUser = await User.findById(toUserId);
+
+    if (!fromUser || !toUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Check if already friends
+    if (fromUser.friends.includes(toUserId)) {
+      return res.status(400).json({ message: "Already friends" });
+    }
+
+    // Check if request already exists
+    const existingRequest = toUser.friendRequests.find(
+      (req) => req.from.toString() === fromUserId,
+    );
+    if (existingRequest) {
+      return res.status(400).json({ message: "Friend request already sent" });
+    }
+
+    // Add friend request
+    toUser.friendRequests.push({ from: fromUserId });
+    await toUser.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Friend request sent successfully",
+    });
+  } catch (error) {
+    console.error("Error in sendFriendRequest:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const getFriendRequests = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    const user = await User.findById(userId)
+      .populate("friendRequests.from", "fullName email avatarUrl rating")
+      .select("friendRequests");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: user.friendRequests,
+    });
+  } catch (error) {
+    console.error("Error in getFriendRequests:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const getPendingRequestsCount = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    const user = await User.findById(userId).select("friendRequests");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      count: user.friendRequests.length,
+    });
+  } catch (error) {
+    console.error("Error in getPendingRequestsCount:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const acceptFriendRequest = async (req, res) => {
+  try {
+    const userId = req.userId; // logged in user accepting the request
+    const requestId = req.params.requestId; // the _id of the request in friendRequests array
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Find the friend request
+    const requestIndex = user.friendRequests.findIndex(
+      (req) => req._id.toString() === requestId,
+    );
+    if (requestIndex === -1) {
+      return res.status(404).json({ message: "Friend request not found" });
+    }
+
+    const fromUserId = user.friendRequests[requestIndex].from;
+
+    // Add both users to each other's friend lists
+    user.friends.push(fromUserId);
+    user.friendRequests.splice(requestIndex, 1);
+    await user.save();
+
+    // Add current user to the other user's friend list
+    const fromUser = await User.findById(fromUserId);
+    if (fromUser) {
+      fromUser.friends.push(userId);
+      await fromUser.save();
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Friend request accepted",
+    });
+  } catch (error) {
+    console.error("Error in acceptFriendRequest:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const rejectFriendRequest = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const requestId = req.params.requestId;
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Find and remove the friend request
+    const requestIndex = user.friendRequests.findIndex(
+      (req) => req._id.toString() === requestId,
+    );
+    if (requestIndex === -1) {
+      return res.status(404).json({ message: "Friend request not found" });
+    }
+
+    user.friendRequests.splice(requestIndex, 1);
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Friend request rejected",
+    });
+  } catch (error) {
+    console.error("Error in rejectFriendRequest:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const checkFriendRequestStatus = async (req, res) => {
+  try {
+    const fromUserId = req.userId; // logged in user
+    const toUserId = req.params.userId; // the user we're checking status with
+
+    const fromUser = await User.findById(fromUserId);
+    const toUser = await User.findById(toUserId);
+
+    if (!fromUser || !toUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Check if already friends
+    const areFriends = fromUser.friends.includes(toUserId);
+
+    // Check if request already sent
+    const requestSent = toUser.friendRequests.some(
+      (req) => req.from.toString() === fromUserId,
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        areFriends,
+        requestSent,
+      },
+    });
+  } catch (error) {
+    console.error("Error in checkFriendRequestStatus:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};

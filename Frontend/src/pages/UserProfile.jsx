@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../components/home-page/Sidebar";
 import TopBar from "../components/home-page/TopBarUserP";
 import RatingGraph from "../components/profile-page/RatingGraph";
 import Heatmap from "../components/profile-page/Heatmap";
+import FriendRequestsModal from "../components/profile-page/FriendRequestsModal";
 import {
   Mail,
   Calendar,
@@ -13,7 +14,8 @@ import {
   Target,
   Flame,
   TrendingUp,
-  Settings,
+  UserPlus,
+  Users,
   Award,
 } from "lucide-react";
 
@@ -36,6 +38,20 @@ export default function UserProfile() {
     weeklyChange: 0,
   });
   const [statsLoading, setStatsLoading] = useState(true);
+  const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
+  const [showFriendRequestsModal, setShowFriendRequestsModal] = useState(false);
+  const [friendRequestStatus, setFriendRequestStatus] = useState({
+    areFriends: false,
+    requestSent: false,
+  });
+  const [sendingRequest, setSendingRequest] = useState(false);
+
+  // Compute isOwnProfile early to use in useEffects
+  const isOwnProfile = useMemo(() => {
+    if (!loggedInUser || authLoading || loading) return true;
+    const user = profileUser || loggedInUser;
+    return !fullName || user._id === loggedInUser._id;
+  }, [fullName, profileUser, loggedInUser, authLoading, loading]);
 
   useEffect(() => {
     if (!authLoading && !loggedInUser) {
@@ -129,6 +145,138 @@ export default function UserProfile() {
     fetchUserStats();
   }, [profileUser, loggedInUser, authLoading, loading]);
 
+  // Fetch pending friend requests count
+  useEffect(() => {
+    const fetchPendingRequestsCount = async () => {
+      if (authLoading || !loggedInUser) return;
+
+      try {
+        const apiBaseUrl =
+          import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+        const token = localStorage.getItem("token");
+
+        const res = await fetch(
+          `${apiBaseUrl}/api/user/friend-requests/count`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            credentials: "include",
+          },
+        );
+
+        if (res.ok) {
+          const data = await res.json();
+          setPendingRequestsCount(data.count || 0);
+        }
+      } catch (error) {
+        console.error("Error fetching pending requests count:", error);
+      }
+    };
+
+    fetchPendingRequestsCount();
+
+    // Poll for updates every 30 seconds
+    const interval = setInterval(fetchPendingRequestsCount, 30000);
+    return () => clearInterval(interval);
+  }, [authLoading, loggedInUser]);
+
+  // Fetch friend request status for other users
+  useEffect(() => {
+    const fetchFriendRequestStatus = async () => {
+      if (authLoading || loading || !profileUser || isOwnProfile) return;
+
+      try {
+        const apiBaseUrl =
+          import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+        const token = localStorage.getItem("token");
+
+        const res = await fetch(
+          `${apiBaseUrl}/api/user/friend-request/status/${profileUser._id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            credentials: "include",
+          },
+        );
+
+        if (res.ok) {
+          const data = await res.json();
+          setFriendRequestStatus(data.data);
+        }
+      } catch (error) {
+        console.error("Error fetching friend request status:", error);
+      }
+    };
+
+    fetchFriendRequestStatus();
+  }, [authLoading, loading, profileUser, isOwnProfile]);
+
+  const handleSendFriendRequest = async () => {
+    if (!profileUser || sendingRequest) return;
+
+    try {
+      setSendingRequest(true);
+      const apiBaseUrl =
+        import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(
+        `${apiBaseUrl}/api/user/friend-request/${profileUser._id}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          credentials: "include",
+        },
+      );
+
+      if (res.ok) {
+        setFriendRequestStatus((prev) => ({ ...prev, requestSent: true }));
+      } else {
+        const error = await res.json();
+        alert(error.message || "Failed to send friend request");
+      }
+    } catch (error) {
+      console.error("Error sending friend request:", error);
+      alert("Failed to send friend request");
+    } finally {
+      setSendingRequest(false);
+    }
+  };
+
+  const handleOpenFriendRequests = () => {
+    setShowFriendRequestsModal(true);
+  };
+
+  const handleCloseFriendRequests = () => {
+    setShowFriendRequestsModal(false);
+    // Refresh count after closing modal
+    const fetchCount = async () => {
+      try {
+        const apiBaseUrl =
+          import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+        const token = localStorage.getItem("token");
+        const res = await fetch(
+          `${apiBaseUrl}/api/user/friend-requests/count`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            credentials: "include",
+          },
+        );
+        if (res.ok) {
+          const data = await res.json();
+          setPendingRequestsCount(data.count || 0);
+        }
+      } catch (error) {
+        console.error("Error refreshing count:", error);
+      }
+    };
+    fetchCount();
+  };
+
   if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center h-screen bg-[#1e1e20]">
@@ -162,7 +310,6 @@ export default function UserProfile() {
   }
 
   const user = profileUser || loggedInUser;
-  const isOwnProfile = !fullName || user._id === loggedInUser._id;
 
   const joinedDate = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString("en-US", {
@@ -178,17 +325,60 @@ export default function UserProfile() {
         <TopBar />
         <div className="flex-1 bg-[#1e1e20] overflow-y-auto">
           {/* Hero Section */}
-          <div className="bg-linear-to-br from-emerald-500 to-emerald-600 px-8 py-12 relative">
-            {isOwnProfile && (
+          <div
+            className="relative px-8 py-12"
+            style={{
+              backgroundImage: `url('/user-banner.jpg')`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              backgroundRepeat: "no-repeat",
+            }}
+          >
+            {/* Translucent overlay for better text visibility */}
+            <div
+              className="absolute inset-0 bg-black/60"
+              style={{ backdropFilter: "blur(2px)" }}
+            ></div>
+
+            {/* Conditional Action Buttons */}
+            {isOwnProfile ? (
               <button
-                onClick={() => navigate("/settings")}
-                className="absolute top-6 right-6 p-2 hover:bg-white/10 rounded-lg transition-colors"
+                onClick={handleOpenFriendRequests}
+                className="absolute top-6 right-6 px-4 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-white rounded-lg transition-colors z-10 flex items-center gap-2 border border-emerald-500/30"
               >
-                <Settings className="w-5 h-5 text-white" strokeWidth={2} />
+                <Users className="w-5 h-5" strokeWidth={2} />
+                <span className="text-sm font-medium">Friend Requests</span>
+                {pendingRequestsCount > 0 && (
+                  <span className="relative flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                  </span>
+                )}
+              </button>
+            ) : friendRequestStatus.areFriends ? (
+              <div className="absolute top-6 right-6 px-4 py-2 bg-emerald-500/20 text-emerald-400 rounded-lg z-10 flex items-center gap-2 border border-emerald-500/30">
+                <Users className="w-5 h-5" strokeWidth={2} />
+                <span className="text-sm font-medium">Friends</span>
+              </div>
+            ) : friendRequestStatus.requestSent ? (
+              <div className="absolute top-6 right-6 px-4 py-2 bg-slate-700/50 text-slate-400 rounded-lg z-10 flex items-center gap-2 border border-slate-600">
+                <UserPlus className="w-5 h-5" strokeWidth={2} />
+                <span className="text-sm font-medium">Request Sent</span>
+              </div>
+            ) : (
+              <button
+                onClick={handleSendFriendRequest}
+                disabled={sendingRequest}
+                className="absolute top-6 right-6 px-4 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg transition-colors z-10 flex items-center gap-2 border border-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <UserPlus className="w-5 h-5" strokeWidth={2} />
+                <span className="text-sm font-medium">
+                  {sendingRequest ? "Sending..." : "Send Friend Request"}
+                </span>
               </button>
             )}
 
-            <div className="max-w-350 mx-auto flex items-end gap-6">
+            <div className="max-w-350 mx-auto flex items-end gap-6 relative z-10">
               {/* Avatar */}
               <div className="relative">
                 <div className="w-32 h-32 rounded-2xl overflow-hidden bg-slate-800 border-4 border-white shadow-xl">
@@ -359,6 +549,12 @@ export default function UserProfile() {
           </div>
         </div>
       </div>
+
+      {/* Friend Requests Modal */}
+      <FriendRequestsModal
+        isOpen={showFriendRequestsModal}
+        onClose={handleCloseFriendRequests}
+      />
     </div>
   );
 }
