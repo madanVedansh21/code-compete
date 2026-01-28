@@ -158,31 +158,31 @@ export default function LoadingAnimation({ matchData, onComplete }) {
   }, [matchData, navigate, onComplete]);
 
   return (
-    <div className="fixed inset-0 bg-black flex items-center justify-center z-50 overflow-hidden">
+    <div className="fixed inset-0 bg-[#09090b] flex items-center justify-center z-50 overflow-hidden">
       {/* Subtle Grid Background */}
-      <div className="absolute inset-0 opacity-10">
+      <div className="absolute inset-0 opacity-10 pointer-events-none">
         <div
           className="w-full h-full"
           style={{
             backgroundImage:
-              "linear-gradient(rgba(34, 197, 94, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(34, 197, 94, 0.1) 1px, transparent 1px)",
-            backgroundSize: "50px 50px",
+              "linear-gradient(rgba(16, 185, 129, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 185, 129, 0.1) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
           }}
         ></div>
       </div>
 
       <div className="relative z-10 w-full max-w-4xl px-6">
         {/* Main Content Card */}
-        <div className="bg-slate-950/80 backdrop-blur-sm rounded-lg border border-emerald-500/20 shadow-2xl overflow-hidden">
+        <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 shadow-2xl overflow-hidden">
           {/* Header */}
-          <div className="border-b border-emerald-500/20 px-8 py-6 text-center">
+          <div className="border-b border-slate-800 px-8 py-6 text-center">
             <div className="flex items-center justify-center gap-3 mb-3">
               <Cpu className="w-8 h-8 text-emerald-500" strokeWidth={1.5} />
-              <h1 className="code-font text-2xl text-white font-medium tracking-wide">
+              <h1 className="font-mono text-2xl text-slate-100 font-bold tracking-tight">
                 MATCH FOUND
               </h1>
             </div>
-            <p className="text-slate-400 text-sm font-light">
+            <p className="text-slate-500 text-sm font-sans">
               Preparing coding environment...
             </p>
           </div>
@@ -191,30 +191,30 @@ export default function LoadingAnimation({ matchData, onComplete }) {
           <div className="p-8">
             <div className="grid grid-cols-3 gap-6 items-center mb-8">
               {/* Player 1 */}
-              <div className="flex flex-col items-center gap-4 p-6 bg-slate-900/50 rounded-lg border border-slate-800">
+              <div className="flex flex-col items-center gap-4 p-6 bg-[#09090b] rounded-xl border border-slate-800">
                 <div className="relative">
                   {player1Data?.avatarUrl ? (
                     <img
                       src={player1Data.avatarUrl}
                       alt={player1Data.fullName}
-                      className="w-20 h-20 rounded-full object-cover border-2 border-emerald-500/30"
+                      className="w-20 h-20 rounded-xl object-cover border border-slate-700"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-slate-900 border-2 border-emerald-500/30 flex items-center justify-center">
+                    <div className="w-20 h-20 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center">
                       <User
-                        className="w-10 h-10 text-emerald-500/70"
+                        className="w-10 h-10 text-slate-500"
                         strokeWidth={1.5}
                       />
                     </div>
                   )}
                 </div>
                 <div className="text-center">
-                  <h3 className="code-font text-base text-white font-medium mb-1">
+                  <h3 className="font-mono text-base text-slate-100 font-bold mb-1">
                     {player1Data?.fullName || matchData?.p1 || "Player 1"}
                   </h3>
-                  <div className="flex items-center justify-center gap-1 text-emerald-500/80">
-                    <Zap className="w-3 h-3" />
-                    <span className="code-font text-xs">
+                  <div className="flex items-center justify-center gap-1.5 bg-emerald-500/10 px-3 py-0.5 rounded border border-emerald-500/20 mx-auto w-fit">
+                    <Zap className="w-3 h-3 text-emerald-500" fill="currentColor" />
+                    <span className="font-mono text-xs font-bold text-emerald-500">
                       {player1Data?.rating || 1000}
                     </span>
                   </div>
@@ -223,50 +223,44 @@ export default function LoadingAnimation({ matchData, onComplete }) {
 
               {/* Timer Section (centered) */}
               <div className="flex flex-col items-center justify-center">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mb-2">
-                  <span className="code-font text-2xl text-emerald-500 font-medium">
+                <div className="w-16 h-16 rounded-full bg-[#09090b] border border-slate-800 flex items-center justify-center mb-4 shadow-inner">
+                  <span className="font-mono text-lg text-slate-400 font-bold">
                     VS
                   </span>
                 </div>
                 <div className="flex flex-col items-center justify-center">
-                  <div className="w-10 h-10 rounded bg-emerald-500/10 flex items-center justify-center mb-1">
-                    <Clock
-                      className="w-5 h-5 text-emerald-500/70"
-                      strokeWidth={1.5}
-                    />
-                  </div>
-                  <p className="text-slate-500 text-xs">Starting in</p>
-                  <p className="code-font text-emerald-500 text-2xl font-medium">
+                  <p className="text-slate-500 text-xs font-mono uppercase tracking-widest mb-1">Starting in</p>
+                  <p className="font-mono text-emerald-500 text-4xl font-bold tracking-tight">
                     {countdown}s
                   </p>
                 </div>
               </div>
 
               {/* Player 2 */}
-              <div className="flex flex-col items-center gap-4 p-6 bg-slate-900/50 rounded-lg border border-slate-800">
+              <div className="flex flex-col items-center gap-4 p-6 bg-[#09090b] rounded-xl border border-slate-800">
                 <div className="relative">
                   {player2Data?.avatarUrl ? (
                     <img
                       src={player2Data.avatarUrl}
                       alt={player2Data.fullName}
-                      className="w-20 h-20 rounded-full object-cover border-2 border-emerald-500/30"
+                      className="w-20 h-20 rounded-xl object-cover border border-slate-700"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-slate-900 border-2 border-emerald-500/30 flex items-center justify-center">
+                    <div className="w-20 h-20 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center">
                       <User
-                        className="w-10 h-10 text-emerald-500/70"
+                        className="w-10 h-10 text-slate-500"
                         strokeWidth={1.5}
                       />
                     </div>
                   )}
                 </div>
                 <div className="text-center">
-                  <h3 className="code-font text-base text-white font-medium mb-1">
+                  <h3 className="font-mono text-base text-slate-100 font-bold mb-1">
                     {player2Data?.fullName || matchData?.p2 || "Player 2"}
                   </h3>
-                  <div className="flex items-center justify-center gap-1 text-emerald-500/80">
-                    <Zap className="w-3 h-3" />
-                    <span className="code-font text-xs">
+                  <div className="flex items-center justify-center gap-1.5 bg-blue-500/10 px-3 py-0.5 rounded border border-blue-500/20 mx-auto w-fit">
+                    <Zap className="w-3 h-3 text-blue-500" fill="currentColor" />
+                    <span className="font-mono text-xs font-bold text-blue-500">
                       {player2Data?.rating || 1000}
                     </span>
                   </div>
@@ -275,30 +269,28 @@ export default function LoadingAnimation({ matchData, onComplete }) {
             </div>
 
             {/* Loading Steps */}
-            <div className="mb-6 space-y-2">
+            <div className="mb-8 space-y-3">
               {loadingSteps.map((step, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-3 px-4 py-2 bg-slate-900/30 rounded border border-slate-800/50"
+                  className="flex items-center gap-4 px-4 py-3 bg-[#09090b] rounded-lg border border-slate-800 transition-all duration-300"
                 >
                   <div
-                    className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                      step.complete
-                        ? "border-emerald-500 bg-emerald-500/20"
-                        : "border-slate-700"
-                    }`}
+                    className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors duration-300 ${step.complete
+                        ? "border-emerald-500 bg-emerald-500/10"
+                        : "border-slate-700 bg-slate-800"
+                      }`}
                   >
                     {step.complete && (
                       <Check
-                        className="w-3 h-3 text-emerald-500"
-                        strokeWidth={2}
+                        className="w-3.5 h-3.5 text-emerald-500"
+                        strokeWidth={3}
                       />
                     )}
                   </div>
                   <span
-                    className={`code-font text-sm ${
-                      step.complete ? "text-emerald-500" : "text-slate-500"
-                    }`}
+                    className={`font-mono text-sm transition-colors duration-300 ${step.complete ? "text-emerald-500 font-bold" : "text-slate-500"
+                      }`}
                   >
                     {step.text}
                   </span>
@@ -307,18 +299,18 @@ export default function LoadingAnimation({ matchData, onComplete }) {
             </div>
 
             {/* Progress Bar */}
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="flex items-center justify-between text-sm">
-                <span className="code-font text-slate-500 text-xs">
-                  Loading Arena
+                <span className="font-mono text-slate-500 text-xs font-bold uppercase tracking-wider">
+                  System Status: Ready
                 </span>
-                <span className="code-font text-emerald-500 font-medium text-xs">
+                <span className="font-mono text-emerald-500 font-bold text-xs">
                   {loadingProgress}%
                 </span>
               </div>
-              <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+              <div className="w-full h-1.5 bg-[#09090b] rounded-full overflow-hidden border border-slate-800">
                 <div
-                  className="h-full bg-emerald-500 transition-all duration-300 ease-out"
+                  className="h-full bg-emerald-500 transition-all duration-300 ease-out shadow-[0_0_10px_rgba(16,185,129,0.5)]"
                   style={{ width: `${loadingProgress}%` }}
                 ></div>
               </div>

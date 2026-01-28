@@ -14,7 +14,7 @@ const HomePage = () => {
       <Sidebar />
       <div className="ml-56 flex flex-col h-screen">
         <TopBar />
-        <div className="flex-1 bg-[#1e1e20] p-6 overflow-y-auto">
+        <div className="flex-1 bg-[#09090b] p-6 overflow-y-auto">
           <div className="max-w-400 mx-auto space-y-6">
             {/* Top Row - 2 Columns */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

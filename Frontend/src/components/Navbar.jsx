@@ -9,7 +9,6 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, setUser } = useAuth();
   const dropdownRef = useRef(null);
 
@@ -53,35 +52,29 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="fixed left-0 right-0 top-4 z-50 transition-all duration-300 pointer-events-none">
-      <div className="w-[min(1200px,calc(100%-2rem))] mx-auto pointer-events-auto">
-        <div
-          className={`rounded-2xl px-4 sm:px-6 lg:px-8 py-2 transition-colors duration-300 flex items-center justify-between ${
-            scrolled
-              ? "bg-white/90 backdrop-blur border border-gray-200 shadow-lg"
-              : "bg-white/85 backdrop-blur-sm border border-transparent"
-          }`}
-        >
+    <nav className="fixed left-0 right-0 top-0 z-50 transition-all duration-300 pointer-events-none sticky top-0">
+      <div className={`w-full transition-all duration-300 border-b ${scrolled
+        ? "bg-[#09090b]/80 backdrop-blur-md border-slate-800"
+        : "bg-transparent border-transparent"
+        } pointer-events-auto`}>
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link
             to={user ? "/dashboard" : "/"}
             className="flex items-center gap-2 group"
           >
-            <div>
-              <span className="block text-lg font-extrabold text-gray-900 leading-none">
-                CodeCompete
-              </span>
-              <span className="block text-sm font-extrabold text-[#084422] -mt-0.7">
-                Compete • Code • Conquer
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 bg-emerald-500 rounded-sm"></div>
+              <span className="font-mono font-bold tracking-tight text-xl text-slate-100">
+                CodeCompete_
               </span>
             </div>
           </Link>
-          <div className="hidden md:flex items-center gap-3">
+          <div className="flex items-center gap-6">
             {navLinks.map(({ to, label, isHome }) => (
               <NavLink
                 key={to}
                 to={to}
                 active={location.pathname === to}
-                isHome={isHome}
               >
                 {label}
               </NavLink>
@@ -90,44 +83,43 @@ const Navbar = () => {
               <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-800/50 transition-colors border border-transparent hover:border-slate-700"
                 >
                   <img
                     src={user.avatarUrl}
                     alt="avatar"
-                    className="w-8 h-8 rounded-full border-2 border-gray-200"
+                    className="w-8 h-8 rounded-full border border-slate-600"
                   />
-                  <span className="text-sm font-medium text-gray-700">
+                  <span className="text-sm font-medium text-slate-300 hidden sm:block">
                     {user.fullName?.split(" ")[0] || "User"}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-gray-500 transition-transform ${
-                      dropdownOpen ? "rotate-180" : ""
-                    }`}
+                    className={`w-4 h-4 text-slate-500 transition-transform ${dropdownOpen ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
 
                 {/* Dropdown Menu */}
                 {dropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-50">
-                    <div className="px-4 py-3 border-b border-gray-100">
-                      <p className="text-sm font-semibold text-gray-900">
+                  <div className="absolute right-0 mt-2 w-56 bg-[#0c0c0e] rounded-xl shadow-xl border border-slate-800 py-2 z-50 overflow-hidden">
+                    <div className="px-4 py-3 border-b border-slate-800/50 bg-slate-900/20">
+                      <p className="text-sm font-semibold text-slate-200">
                         {user.fullName}
                       </p>
-                      <p className="text-xs text-gray-500 truncate">
+                      <p className="text-xs text-slate-500 truncate mt-0.5">
                         {user.email}
                       </p>
                     </div>
                     <button
                       onClick={handleProfileClick}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-300 hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors"
                     >
                       <User className="w-4 h-4" />
                       <span>View Profile</span>
                     </button>
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
                     >
                       <LogOut className="w-4 h-4" />
                       <span>Logout</span>
@@ -138,7 +130,7 @@ const Navbar = () => {
             ) : (
               <button
                 onClick={handleLogin}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
+                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded transition-colors"
               >
                 Login with Google
               </button>
@@ -150,15 +142,13 @@ const Navbar = () => {
   );
 };
 
-const NavLink = ({ to, active, children, isHome = false }) => {
-  const base =
-    "px-4 py-2 rounded-lg font-medium transition-all duration-300 relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:bg-gradient-to-r before:from-transparent before:via-white/30 before:to-transparent hover:before:translate-x-full before:transition-transform before:duration-700";
-  const activeClass = isHome
-    ? "bg-[#ff9c3f]/70 text-primary-700"
-    : "bg-primary-50 text-primary-700";
-  const inactiveClass = "text-gray-800 hover:bg-gray-100 hover:text-gray-900";
+const NavLink = ({ to, active, children }) => {
   return (
-    <Link to={to} className={`${base} ${active ? activeClass : inactiveClass}`}>
+    <Link
+      to={to}
+      className={`text-sm font-medium transition-colors duration-200 ${active ? "text-emerald-400" : "text-slate-400 hover:text-emerald-500"
+        }`}
+    >
       {children}
     </Link>
   );

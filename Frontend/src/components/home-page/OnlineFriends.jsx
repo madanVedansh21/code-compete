@@ -73,60 +73,56 @@ export default function OnlineFriends() {
   }
 
   return (
-    <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
-      <div className="flex items-center gap-2 mb-4">
-        <Circle
-          className="w-5 h-5 text-emerald-400 fill-emerald-400 animate-pulse shrink-0"
-          strokeWidth={2}
-        />
-        <h2 className="code-font text-sm text-white flex-1">Online Friends</h2>
-        <span className="ml-auto bg-emerald-500/20 text-emerald-400 text-xs code-font px-2 py-1 rounded shrink-0">
+    <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-6 flex flex-col">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="relative">
+          <div className="w-2 h-2 bg-emerald-500 rounded-full absolute top-0 right-0 animate-pulse"></div>
+          <Users className="w-5 h-5 text-slate-400" strokeWidth={2} />
+        </div>
+        <h2 className="font-mono text-sm text-slate-100 font-bold uppercase tracking-wider flex-1">Online Friends</h2>
+        <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-mono font-bold px-2 py-1 rounded">
           {onlineFriends.length}
         </span>
       </div>
-      <div className="space-y-3 flex-1 overflow-y-auto pr-2 custom-scrollbar">
+
+      <div className="space-y-2 overflow-y-auto pr-2 custom-scrollbar min-h-0">
         {onlineFriends.length === 0 ? (
-          <div className="text-center py-8">
+          <div className="flex flex-col items-center justify-center h-40 text-center bg-slate-900/20 rounded-lg border border-slate-800/50 border-dashed">
             <Users
-              className="w-10 h-10 text-slate-600 mx-auto mb-2"
+              className="w-8 h-8 text-slate-700 mx-auto mb-3"
               strokeWidth={1.5}
             />
-            <p className="code-font text-sm text-slate-400">
+            <p className="text-sm text-slate-400 font-medium">
               No friends online
-            </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Friends will appear here when online
             </p>
           </div>
         ) : (
           onlineFriends.map((friend) => (
             <div
               key={friend._id}
-              className="bg-slate-800/40 rounded-lg p-3 border border-slate-700/50 hover:bg-slate-800/60 transition-all duration-200"
+              className="group flex items-center gap-3 p-3 rounded-lg hover:bg-slate-800/50 border border-transparent hover:border-slate-800 transition-all duration-200 cursor-pointer"
             >
-              <div className="flex items-center gap-3 mb-2">
-                {/* Avatar with online indicator */}
-                <div className="relative w-10 h-10 shrink-0">
-                  <img
-                    src={friend.avatarUrl || "/profile.png"}
-                    alt={friend.fullName}
-                    onError={handleImageError}
-                    className="w-full h-full rounded-lg object-cover border border-slate-700/50"
-                  />
-                  <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 rounded-full border-2 border-[#2a2a2e]"></div>
-                </div>
+              {/* Avatar with online indicator */}
+              <div className="relative w-9 h-9 shrink-0">
+                <img
+                  src={friend.avatarUrl || "/profile.png"}
+                  alt={friend.fullName}
+                  onError={handleImageError}
+                  className="w-full h-full rounded-full object-cover border border-slate-700 group-hover:border-slate-600 transition-colors"
+                />
+                <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-[#0c0c0e]"></div>
+              </div>
 
-                {/* Friend Info */}
-                <div className="flex-1 min-w-0">
-                  <h3 className="code-font text-xs text-white truncate">
-                    {friend.fullName}
-                  </h3>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="text-slate-500 text-xs">Rating:</span>
-                    <span className="text-emerald-400 text-xs code-font font-bold">
-                      {friend.rating || 1000}
-                    </span>
-                  </div>
+              {/* Friend Info */}
+              <div className="flex-1 min-w-0">
+                <h3 className="text-sm font-medium text-slate-200 truncate font-sans">
+                  {friend.fullName}
+                </h3>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-slate-500 text-xs">Rating</span>
+                  <span className="text-emerald-500 text-xs font-mono font-bold">
+                    {friend.rating || 1000}
+                  </span>
                 </div>
               </div>
             </div>

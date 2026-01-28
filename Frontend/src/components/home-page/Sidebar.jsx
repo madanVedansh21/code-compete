@@ -25,57 +25,59 @@ export default function Sidebar() {
   ];
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-56 bg-[#2a2a2e] border-r border-slate-700/50">
+    <aside className="fixed left-0 top-0 h-screen w-56 bg-[#0c0c0e] border-r border-slate-800">
       <div className="h-full flex flex-col">
-        <div className="px-2 py-3">
-          <Link to="/" className="flex items-center gap-1">
-            <img
-              src="/logo.png"
-              alt="Logo"
-              className="w-24 h-15 object-contain"
-            />
-            <p className="pixel-font text-l text-slate-50 leading-tight">
-              Code
-              <br />
-              Compete
-              <br />
-              Learn
-            </p>
+        <div className="px-6 py-6">
+          <Link to="/" className="flex items-center gap-2 group">
+            <div className="w-5 h-5 bg-emerald-500 rounded-sm"></div>
+            <div className="flex flex-col">
+              <span className="font-mono font-bold text-lg text-slate-100 leading-none group-hover:text-emerald-400 transition-colors">
+                CodeCompete
+              </span>
+            </div>
           </Link>
         </div>
 
-        <nav className="flex-1 px-3">
+        <nav className="flex-1 px-4 space-y-1">
           {navItems.map(({ icon: Icon, label, path }) => (
             <Link
               key={path}
               to={path}
-              className={`flex items-center gap-3 px-3 py-2.5 mb-1 rounded text-[15px] ${
-                location.pathname === path
-                  ? "bg-slate-700/60 text-white"
-                  : "text-slate-300 hover:bg-slate-700/30"
-              }`}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${location.pathname === path
+                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                : "text-slate-400 hover:bg-slate-800/50 hover:text-emerald-500 hover:border-transparent border border-transparent"
+                }`}
             >
-              <Icon className="w-5 h-5" strokeWidth={2} />
-              <span className="pixel-font text-sm font-medium">{label}</span>
+              <Icon className="w-4 h-4" strokeWidth={2} />
+              <span className="font-sans">{label}</span>
             </Link>
           ))}
         </nav>
 
-        <div className="border-t border-slate-700/50 p-3">
-          <div className="flex items-center gap-2">
+        <div className="border-t border-slate-800 p-4">
+          <div className="flex items-center gap-3">
             <Link
               to="/profile"
-              className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-slate-700/30 flex-1 min-w-0"
+              className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-slate-800/50 flex-1 min-w-0 transition-colors group"
             >
-              <span className="pixel-font text-xs truncate">
-                {user?.fullName || "Guest"}
-              </span>
+              {user?.avatarUrl ? (
+                <img
+                  src={user.avatarUrl}
+                  alt={user.fullName}
+                  className="w-8 h-8 rounded-full object-cover border border-slate-700 group-hover:border-emerald-500/50 transition-colors"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 border border-slate-700 group-hover:border-emerald-500/50 transition-colors">
+                  <User className="w-4 h-4" />
+                </div>
+              )}
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-medium text-slate-300 truncate group-hover:text-emerald-400 transition-colors">
+                  {user?.fullName || "Guest"}
+                </span>
+                <span className="text-xs text-slate-500 truncate">View Profile</span>
+              </div>
             </Link>
-
-            <button className="p-1.5 hover:bg-slate-700/30 rounded relative">
-              <Bell className="w-4.25 h-4.25 text-slate-400" strokeWidth={2} />
-              {/* // todo remaining to show the count of notifications */}
-            </button>
           </div>
         </div>
       </div>

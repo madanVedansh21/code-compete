@@ -356,250 +356,224 @@ export default function UserProfile() {
 
   const joinedDate = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString("en-US", {
-        month: "short",
-        year: "numeric",
-      })
+      month: "short",
+      year: "numeric",
+    })
     : "Jan 2026";
 
   return (
-    <div className="w-full h-screen">
+    <div className="w-full h-screen bg-[#09090b]">
       <Sidebar />
       <div className="ml-56 flex flex-col h-screen">
         <TopBar />
-        <div className="flex-1 bg-[#1e1e20] overflow-y-auto">
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
           {/* Hero Section */}
-          <div
-            className="relative px-8 py-12"
-            style={{
-              backgroundImage: `url('/user-banner.jpg')`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              backgroundRepeat: "no-repeat",
-            }}
-          >
-            {/* Translucent overlay for better text visibility */}
+          <div className="relative">
+            {/* Banner Image */}
             <div
-              className="absolute inset-0 bg-black/60"
-              style={{ backdropFilter: "blur(2px)" }}
-            ></div>
+              className="h-64 w-full relative"
+              style={{
+                backgroundImage: `url('/user-banner.jpg')`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
+            >
+              <div className="absolute inset-0 bg-linear-to-b from-black/30 to-[#09090b]"></div>
+            </div>
 
-            {/* Conditional Action Buttons */}
-            {isOwnProfile ? (
-              <button
-                onClick={handleOpenFriendRequests}
-                className="absolute top-6 right-6 px-4 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-white rounded-lg transition-colors z-10 flex items-center gap-2 border border-emerald-500/30"
-              >
-                <Users className="w-5 h-5" strokeWidth={2} />
-                <span className="text-sm font-medium">Friend Requests</span>
-                {pendingRequestsCount > 0 && (
-                  <span className="relative flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-                  </span>
-                )}
-              </button>
-            ) : friendRequestStatus.areFriends ? (
-              <div className="absolute top-6 right-6 z-10 flex gap-2">
-                <div className="px-4 py-2 bg-emerald-500/20 text-emerald-400 rounded-lg flex items-center gap-2 border border-emerald-500/30">
-                  <Users className="w-5 h-5" strokeWidth={2} />
-                  <span className="text-sm font-medium">Friends</span>
-                </div>
-                <button
-                  onClick={handleRemoveFriend}
-                  disabled={removingFriend}
-                  className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-colors flex items-center gap-2 border border-red-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
-                  title="Remove Friend"
-                >
-                  <UserX className="w-5 h-5" strokeWidth={2} />
-                  <span className="text-sm font-medium">
-                    {removingFriend ? "Removing..." : "Remove"}
-                  </span>
-                </button>
-              </div>
-            ) : friendRequestStatus.requestSent ? (
-              <div className="absolute top-6 right-6 px-4 py-2 bg-slate-700/50 text-slate-400 rounded-lg z-10 flex items-center gap-2 border border-slate-600">
-                <UserPlus className="w-5 h-5" strokeWidth={2} />
-                <span className="text-sm font-medium">Request Sent</span>
-              </div>
-            ) : (
-              <button
-                onClick={handleSendFriendRequest}
-                disabled={sendingRequest}
-                className="absolute top-6 right-6 px-4 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg transition-colors z-10 flex items-center gap-2 border border-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <UserPlus className="w-5 h-5" strokeWidth={2} />
-                <span className="text-sm font-medium">
-                  {sendingRequest ? "Sending..." : "Send Friend Request"}
-                </span>
-              </button>
-            )}
-
-            <div className="max-w-350 mx-auto flex items-end gap-6 relative z-10">
-              {/* Avatar */}
-              <div className="relative">
-                <div className="w-32 h-32 rounded-2xl overflow-hidden bg-slate-800 border-4 border-white shadow-xl">
-                  <img
-                    src={user.avatarUrl || "/default-profile.png"}
-                    alt={user.fullName}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.target.src = "/default-profile.png";
-                    }}
-                  />
-                </div>
-                {/* Rating Badge */}
-                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5">
-                  <Flame className="w-4 h-4 text-amber-500" strokeWidth={2} />
-                  <span className="code-font text-sm font-bold text-slate-900">
-                    {user.rating || 807}
-                  </span>
-                </div>
-              </div>
-
-              {/* User Info */}
-              <div className="flex-1 pb-2">
-                <h1 className="code-font text-3xl text-white font-bold mb-2">
-                  {user.fullName || "User"}
-                </h1>
-                <div className="flex items-center gap-6 text-white/90">
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-4 h-4" strokeWidth={2} />
-                    <span className="text-sm">{user.email}</span>
+            {/* Profile Content Overlay */}
+            <div className="px-8 -mt-20 relative z-10">
+              <div className="flex items-end gap-6 mb-6">
+                {/* Avatar */}
+                <div className="relative">
+                  <div className="w-40 h-40 rounded-2xl p-1 bg-[#09090b] border border-slate-800 shadow-xl">
+                    <div className="w-full h-full rounded-xl overflow-hidden bg-slate-800 relative group">
+                      <img
+                        src={user.avatarUrl || "/default-profile.png"}
+                        alt={user.fullName}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        onError={(e) => { e.target.src = "/default-profile.png"; }}
+                      />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4" strokeWidth={2} />
-                    <span className="text-sm">Joined {joinedDate}</span>
+                  {/* Rating Badge */}
+                  <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-[#0c0c0e] border-2 border-emerald-500 px-3 py-1.5 rounded-full shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 whitespace-nowrap">
+                    <Flame className="w-4 h-4 text-emerald-500 fill-emerald-500/20" strokeWidth={2} />
+                    <span className="font-mono text-sm font-bold text-slate-200">
+                      {user.rating || 800}
+                    </span>
                   </div>
+                </div>
+
+                {/* User Info */}
+                <div className="flex-1 pb-4">
+                  <h1 className="font-mono text-3xl text-white font-bold mb-2 tracking-tight">
+                    {user.fullName || "User"}
+                  </h1>
+                  <div className="flex items-center gap-6 text-slate-400">
+                    <div className="flex items-center gap-2">
+                      <Mail className="w-4 h-4" />
+                      <span className="text-sm font-sans">{user.email}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      <span className="text-sm font-sans">Joined {joinedDate}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="pb-4 flex gap-3">
+                  {isOwnProfile ? (
+                    <button
+                      onClick={handleOpenFriendRequests}
+                      className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition-all flex items-center gap-2 border border-slate-700 relative group"
+                    >
+                      <Users className="w-4 h-4" strokeWidth={2} />
+                      <span className="text-sm font-medium">Friend Requests</span>
+                      {pendingRequestsCount > 0 && (
+                        <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                        </span>
+                      )}
+                    </button>
+                  ) : friendRequestStatus.areFriends ? (
+                    <>
+                      <div className="px-4 py-2.5 bg-emerald-500/10 text-emerald-500 rounded-lg flex items-center gap-2 border border-emerald-500/20">
+                        <Users className="w-4 h-4" strokeWidth={2} />
+                        <span className="text-sm font-medium">Friends</span>
+                      </div>
+                      <button
+                        onClick={handleRemoveFriend}
+                        disabled={removingFriend}
+                        className="px-4 py-2.5 bg-slate-800 hover:bg-red-500/10 text-slate-400 hover:text-red-400 rounded-lg transition-colors flex items-center gap-2 border border-slate-700 hover:border-red-500/20 disabled:opacity-50"
+                      >
+                        <UserX className="w-4 h-4" strokeWidth={2} />
+                      </button>
+                    </>
+                  ) : friendRequestStatus.requestSent ? (
+                    <div className="px-4 py-2.5 bg-slate-800/50 text-slate-400 rounded-lg flex items-center gap-2 border border-slate-700 border-dashed cursor-not-allowed">
+                      <UserPlus className="w-4 h-4" strokeWidth={2} />
+                      <span className="text-sm font-medium">Request Sent</span>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={handleSendFriendRequest}
+                      disabled={sendingRequest}
+                      className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-all flex items-center gap-2 shadow-lg shadow-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <UserPlus className="w-4 h-4" strokeWidth={2} />
+                      <span className="text-sm font-medium">
+                        {sendingRequest ? "Sending..." : "Add Friend"}
+                      </span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
           </div>
 
           {/* Main Content */}
-          <div className="max-w-7xl mx-auto px-8 py-8">
+          <div className="max-w-7xl mx-auto px-8 py-8 space-y-8">
             {/* Performance Overview */}
-            <div className="mb-8">
-              <h2 className="code-font text-2xl text-white font-bold mb-2">
-                Performance Overview
-              </h2>
-              <p className="text-slate-400 text-sm mb-6">
-                Track your competitive coding journey
-              </p>
+            <div>
+              <div className="flex items-center gap-3 mb-6">
+                <div className="h-8 w-1 bg-emerald-500 rounded-full"></div>
+                <div>
+                  <h2 className="font-mono text-xl text-slate-100 font-bold">
+                    Performance Overview
+                  </h2>
+                  <p className="text-slate-500 text-sm font-sans">
+                    Competitive statistics and analysis
+                  </p>
+                </div>
+              </div>
 
               {statsLoading ? (
-                <div className="flex items-center justify-center py-20">
-                  <div className="inline-block w-8 h-8 border-4 border-slate-600 border-t-emerald-500 rounded-full animate-spin"></div>
+                <div className="flex items-center justify-center py-20 bg-[#0c0c0e] rounded-xl border border-slate-800">
+                  <div className="inline-block w-6 h-6 border-2 border-slate-700 border-t-emerald-500 rounded-full animate-spin"></div>
                 </div>
               ) : (
-                <>
-                  {/* Stats Grid - Unified Layout */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-4">
-                    {/* Total Matches */}
-                    <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-7 flex flex-col items-center shadow-md">
-                      <div className="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center mb-3">
-                        <Swords
-                          className="w-6 h-6 text-blue-400"
-                          strokeWidth={2}
-                        />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {/* Total Matches */}
+                  <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-6 hover:border-slate-700 transition-colors group">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="p-2 bg-blue-500/10 rounded-lg group-hover:bg-blue-500/20 transition-colors">
+                        <Swords className="w-5 h-5 text-blue-500" />
                       </div>
-                      <p className="text-slate-400 text-sm mb-1">
-                        Total Matches
-                      </p>
-                      <p className="code-font text-3xl text-white font-bold">
-                        {stats.totalMatches}
-                      </p>
+                      <span className="text-xs font-mono text-slate-500 uppercase">Total</span>
                     </div>
-                    {/* Victories */}
-                    <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-7 flex flex-col items-center shadow-md">
-                      <div className="w-12 h-12 bg-emerald-500/10 rounded-lg flex items-center justify-center mb-3">
-                        <Trophy
-                          className="w-6 h-6 text-emerald-400"
-                          strokeWidth={2}
-                        />
+                    <p className="text-3xl font-mono text-slate-100 font-bold mb-1">
+                      {stats.totalMatches}
+                    </p>
+                    <p className="text-sm text-slate-500 font-sans">Matches Played</p>
+                  </div>
+
+                  {/* Victories */}
+                  <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-6 hover:border-slate-700 transition-colors group">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="p-2 bg-emerald-500/10 rounded-lg group-hover:bg-emerald-500/20 transition-colors">
+                        <Trophy className="w-5 h-5 text-emerald-500" />
                       </div>
-                      <p className="text-slate-400 text-sm mb-1">Victories</p>
-                      <p className="code-font text-3xl text-white font-bold">
-                        {stats.victories}
-                      </p>
+                      <span className="text-xs font-mono text-slate-500 uppercase">Wins</span>
                     </div>
-                    {/* Defeats */}
-                    <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-7 flex flex-col items-center shadow-md">
-                      <div className="w-12 h-12 bg-red-500/10 rounded-lg flex items-center justify-center mb-3">
-                        <Target
-                          className="w-6 h-6 text-red-400"
-                          strokeWidth={2}
-                        />
+                    <p className="text-3xl font-mono text-slate-100 font-bold mb-1">
+                      {stats.victories}
+                    </p>
+                    <p className="text-sm text-slate-500 font-sans">Victories</p>
+                  </div>
+
+                  {/* Defeats */}
+                  <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-6 hover:border-slate-700 transition-colors group">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="p-2 bg-red-500/10 rounded-lg group-hover:bg-red-500/20 transition-colors">
+                        <Target className="w-5 h-5 text-red-500" />
                       </div>
-                      <p className="text-slate-400 text-sm mb-1">Defeats</p>
-                      <p className="code-font text-3xl text-white font-bold">
-                        {stats.defeats}
-                      </p>
+                      <span className="text-xs font-mono text-slate-500 uppercase">Losses</span>
                     </div>
-                    {/* Win Rate & Streaks */}
-                    <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-7 flex flex-col items-center shadow-md w-full">
-                      <div className="flex w-full justify-between mb-3">
-                        <div className="flex items-center gap-2">
-                          <Trophy
-                            className="w-5 h-5 text-emerald-400"
-                            strokeWidth={2}
-                          />
-                          <span className="code-font text-xs text-slate-400 uppercase tracking-wider">
-                            Win Rate
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Flame
-                            className="w-5 h-5 text-orange-400"
-                            strokeWidth={2}
-                          />
-                          <span className="code-font text-xs text-slate-400 uppercase tracking-wider">
-                            Best Streak
-                          </span>
+                    <p className="text-3xl font-mono text-slate-100 font-bold mb-1">
+                      {stats.defeats}
+                    </p>
+                    <p className="text-sm text-slate-500 font-sans">Defeats</p>
+                  </div>
+
+                  {/* Win Rate & Streak */}
+                  <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-6 flex flex-col justify-between">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <p className="text-xs font-mono text-slate-500 uppercase mb-1">Win Rate</p>
+                        <p className="text-2xl font-mono text-slate-100 font-bold">{stats.winRate}%</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs font-mono text-slate-500 uppercase mb-1">Best Streak</p>
+                        <div className="flex items-center gap-1 justify-end">
+                          <Flame className="w-4 h-4 text-orange-500" />
+                          <p className="text-xl font-mono text-slate-100 font-bold">{stats.bestStreak}</p>
                         </div>
                       </div>
-                      <div className="flex w-full justify-between items-end mb-2">
-                        <div>
-                          <p className="code-font text-2xl text-white font-bold mb-1">
-                            {stats.winRate}%
-                          </p>
-                          <div className="flex items-center gap-2">
-                            <span className="code-font text-sm text-emerald-400">
-                              {stats.victories}W
-                            </span>
-                            <span className="code-font text-sm text-red-400">
-                              {stats.defeats}L
-                            </span>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className="code-font text-2xl text-white font-bold mb-1">
-                            {stats.bestStreak}
-                          </p>
-                          <span className="text-slate-400 text-xs">
-                            Current: {stats.currentStreak}
-                          </span>
-                        </div>
+                    </div>
+
+                    <div className="mt-4">
+                      <div className="flex justify-between text-xs text-slate-500 mb-2 font-mono">
+                        <span>Performance</span>
+                        <span>Last 7 Days</span>
                       </div>
-                      {/* Progress Bar */}
-                      <div className="w-full bg-slate-700/50 rounded-full h-2 overflow-hidden mt-2">
+                      <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
                         <div
-                          className="bg-linear-to-r from-emerald-500 to-emerald-400 h-full rounded-full transition-all duration-500"
+                          className="bg-emerald-500 h-full rounded-full"
                           style={{ width: `${stats.winRate}%` }}
                         ></div>
                       </div>
                     </div>
                   </div>
-                </>
+                </div>
               )}
             </div>
 
-            {/* Rating Graph */}
-            <div className="mb-8">
+            {/* Graphs Grid */}
+            <div className="grid grid-cols-1 gap-8">
               <RatingGraph userId={user._id} />
-            </div>
-
-            {/* Activity Heatmap */}
-            <div className="mb-8">
               <Heatmap userId={user._id} />
             </div>
           </div>

@@ -59,29 +59,27 @@ export default function MatchEnded() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-[#09090b] flex items-center justify-center p-6">
       <div className="max-w-2xl w-full">
         {/* Result Header */}
         <div className="text-center mb-8">
           <div
-            className={`inline-flex items-center justify-center w-24 h-24 rounded-full mb-4 ${
-              isWinner
-                ? "bg-emerald-500/20 border-4 border-emerald-500/50"
-                : "bg-red-500/20 border-4 border-red-500/50"
-            }`}
+            className={`inline-flex items-center justify-center w-24 h-24 rounded-full mb-4 ${isWinner
+                ? "bg-emerald-500/10 border-4 border-emerald-500/20"
+                : "bg-red-500/10 border-4 border-red-500/20"
+              }`}
           >
             <Trophy
-              className={`w-12 h-12 ${isWinner ? "text-emerald-400" : "text-red-400"}`}
+              className={`w-12 h-12 ${isWinner ? "text-emerald-500" : "text-red-500"}`}
             />
           </div>
           <h1
-            className={`code-font text-4xl font-bold mb-2 ${
-              isWinner ? "text-emerald-400" : "text-red-400"
-            }`}
+            className={`font-mono text-4xl font-bold mb-2 ${isWinner ? "text-emerald-500" : "text-red-500"
+              }`}
           >
             {isWinner ? "VICTORY!" : "DEFEAT"}
           </h1>
-          <p className="text-slate-400 text-sm">
+          <p className="text-slate-400 text-sm font-sans">
             {isForfeit
               ? isWinner
                 ? "Your opponent forfeited the match"
@@ -93,44 +91,43 @@ export default function MatchEnded() {
         </div>
 
         {/* Players Stats Card */}
-        <div className="bg-slate-800/50 backdrop-blur-xl rounded-xl border border-slate-700/50 p-6 mb-6">
-          <h2 className="code-font text-white font-bold mb-4 flex items-center gap-2">
-            <Zap className="w-5 h-5 text-amber-400" />
+        <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-6 mb-6">
+          <h2 className="font-mono text-slate-100 font-bold mb-6 flex items-center gap-2 text-lg">
+            <Zap className="w-5 h-5 text-amber-500" />
             Rating Changes
           </h2>
 
           {/* Current User */}
-          <div className="bg-slate-900/50 rounded-lg p-4 mb-3">
+          <div className="bg-[#09090b] rounded-lg p-5 mb-4 border border-slate-800">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
                 <div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                    isWinner
-                      ? "bg-emerald-500/20 border-2 border-emerald-500/30"
-                      : "bg-red-500/20 border-2 border-red-500/30"
-                  }`}
+                  className={`w-12 h-12 rounded-full flex items-center justify-center border ${isWinner
+                      ? "bg-emerald-500/10 border-emerald-500/20"
+                      : "bg-red-500/10 border-red-500/20"
+                    }`}
                 >
                   <User
-                    className={`w-6 h-6 ${isWinner ? "text-emerald-400" : "text-red-400"}`}
+                    className={`w-6 h-6 ${isWinner ? "text-emerald-500" : "text-red-500"}`}
                   />
                 </div>
                 <div>
-                  <p className="code-font text-white font-semibold">
+                  <p className="font-mono text-slate-100 font-bold">
                     {currentPlayer?.name || "You"}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500 font-sans mt-0.5">
                     {isWinner ? "Winner" : "Loser"}
                   </p>
                 </div>
               </div>
 
               <div className="text-right">
-                <div className="flex items-center gap-2 justify-end mb-1">
-                  <span className="code-font text-slate-400 text-sm">
+                <div className="flex items-center gap-3 justify-end mb-1">
+                  <span className="font-mono text-slate-500 text-sm">
                     {currentPlayer?.oldRating}
                   </span>
-                  <span className="text-slate-500">→</span>
-                  <span className="code-font text-white font-bold text-lg">
+                  <span className="text-slate-600">→</span>
+                  <span className="font-mono text-slate-100 font-bold text-lg">
                     {currentPlayer?.newRating}
                   </span>
                 </div>
@@ -138,7 +135,7 @@ export default function MatchEnded() {
                   className={`flex items-center gap-1 justify-end ${getRatingChangeColor(currentPlayer?.change)}`}
                 >
                   {getRatingChangeIcon(currentPlayer?.change)}
-                  <span className="code-font text-sm font-bold">
+                  <span className="font-mono text-sm font-bold">
                     {currentPlayer?.change > 0 ? "+" : ""}
                     {currentPlayer?.change}
                   </span>
@@ -148,37 +145,36 @@ export default function MatchEnded() {
           </div>
 
           {/* Opponent */}
-          <div className="bg-slate-900/50 rounded-lg p-4">
+          <div className="bg-[#09090b] rounded-lg p-5 border border-slate-800">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
                 <div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                    !isWinner
-                      ? "bg-emerald-500/20 border-2 border-emerald-500/30"
-                      : "bg-red-500/20 border-2 border-red-500/30"
-                  }`}
+                  className={`w-12 h-12 rounded-full flex items-center justify-center border ${!isWinner
+                      ? "bg-emerald-500/10 border-emerald-500/20"
+                      : "bg-red-500/10 border-red-500/20"
+                    }`}
                 >
                   <User
-                    className={`w-6 h-6 ${!isWinner ? "text-emerald-400" : "text-red-400"}`}
+                    className={`w-6 h-6 ${!isWinner ? "text-emerald-500" : "text-red-500"}`}
                   />
                 </div>
                 <div>
-                  <p className="code-font text-white font-semibold">
+                  <p className="font-mono text-slate-100 font-bold">
                     {opponentPlayer?.name || "Opponent"}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500 font-sans mt-0.5">
                     {!isWinner ? "Winner" : "Loser"}
                   </p>
                 </div>
               </div>
 
               <div className="text-right">
-                <div className="flex items-center gap-2 justify-end mb-1">
-                  <span className="code-font text-slate-400 text-sm">
+                <div className="flex items-center gap-3 justify-end mb-1">
+                  <span className="font-mono text-slate-500 text-sm">
                     {opponentPlayer?.oldRating}
                   </span>
-                  <span className="text-slate-500">→</span>
-                  <span className="code-font text-white font-bold text-lg">
+                  <span className="text-slate-600">→</span>
+                  <span className="font-mono text-slate-100 font-bold text-lg">
                     {opponentPlayer?.newRating}
                   </span>
                 </div>
@@ -186,7 +182,7 @@ export default function MatchEnded() {
                   className={`flex items-center gap-1 justify-end ${getRatingChangeColor(opponentPlayer?.change)}`}
                 >
                   {getRatingChangeIcon(opponentPlayer?.change)}
-                  <span className="code-font text-sm font-bold">
+                  <span className="font-mono text-sm font-bold">
                     {opponentPlayer?.change > 0 ? "+" : ""}
                     {opponentPlayer?.change}
                   </span>
@@ -200,16 +196,16 @@ export default function MatchEnded() {
         <div className="flex gap-4">
           <button
             onClick={() => navigate("/home")}
-            className="flex-1 bg-slate-700/50 hover:bg-slate-700 border border-slate-600/50 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 flex items-center justify-center gap-2"
+            className="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold py-3.5 px-6 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 shadow-sm"
           >
             <Home className="w-5 h-5" />
-            <span className="code-font">Return Home</span>
+            <span className="font-mono text-sm">Return Home</span>
           </button>
         </div>
 
         {/* Match ID */}
-        <div className="mt-6 text-center">
-          <p className="text-slate-500 text-xs code-font">
+        <div className="mt-8 text-center">
+          <p className="text-slate-600 text-xs font-mono uppercase tracking-wider">
             Match ID: {matchResult.matchId}
           </p>
         </div>

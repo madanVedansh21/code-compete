@@ -88,33 +88,34 @@ export default function MiniLeaderboard() {
   }
 
   return (
-    <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
-      <div className="flex items-center gap-2 mb-4">
-        <Crown className="w-5 h-5 text-amber-400 shrink-0" strokeWidth={2} />
-        <h2 className="code-font text-sm text-white flex-1">Top Players</h2>
+    <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-6 flex flex-col">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-2 bg-amber-500/10 rounded-lg">
+          <Crown className="w-4 h-4 text-amber-500" strokeWidth={2} />
+        </div>
+        <h2 className="font-mono text-sm text-slate-100 font-bold uppercase tracking-wider">Top Players</h2>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2 overflow-y-auto pr-2 custom-scrollbar min-h-0">
         {topPlayers.map((player, index) => (
           <div
             key={player._id || player.rank}
-            className={`flex items-center gap-3 p-3 rounded-lg border transition-all duration-200 ${
-              index === 0
-                ? "bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20"
-                : index === 1
-                  ? "bg-slate-700/30 border-slate-600/30 hover:bg-slate-700/50"
-                  : index === 2
-                    ? "bg-orange-500/10 border-orange-500/30 hover:bg-orange-500/20"
-                    : "bg-slate-800/40 border-slate-700/50 hover:bg-slate-800/60"
-            }`}
+            className={`flex items-center gap-4 p-3 rounded-lg border transition-all duration-200 ${index === 0
+              ? "bg-amber-500/5 border-amber-500/20"
+              : index === 1
+                ? "bg-slate-800/40 border-slate-700/50"
+                : index === 2
+                  ? "bg-orange-500/5 border-orange-500/20"
+                  : "bg-transparent border-transparent hover:bg-slate-800/50"
+              }`}
           >
             {/* Rank */}
-            <div className="flex items-center justify-center w-8 h-8 shrink-0">
+            <div className="flex items-center justify-center w-6 h-6 shrink-0">
               {player.rank <= 3 ? (
-                <span className="text-xl">{getRankIcon(player.rank)}</span>
+                <span className="text-lg leading-none">{getRankIcon(player.rank)}</span>
               ) : (
                 <span
-                  className={`code-font text-xs ${getRankColor(player.rank)}`}
+                  className={`font-mono text-sm font-bold ${getRankColor(player.rank)}`}
                 >
                   #{player.rank}
                 </span>
@@ -125,48 +126,30 @@ export default function MiniLeaderboard() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <h3
-                  className={`code-font text-xs truncate ${
-                    player.rank === 1 ? "text-amber-400" : "text-white"
-                  }`}
+                  className={`text-sm font-medium truncate font-sans ${player.rank === 1 ? "text-amber-400" : "text-slate-200"
+                    }`}
                 >
                   {player.name}
                 </h3>
                 {player.rank === 1 && (
                   <Crown
-                    className="w-3 h-3 text-amber-400 fill-amber-400"
+                    className="w-3 h-3 text-amber-500 fill-amber-500"
                     strokeWidth={2}
                   />
                 )}
               </div>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <TrendingUp
-                  className="w-3 h-3 text-emerald-400"
+                  className="w-3 h-3 text-emerald-500"
                   strokeWidth={2}
                 />
-                <span className="code-font text-xs text-emerald-400 font-bold">
+                <span className="font-mono text-xs text-emerald-500 font-bold">
                   {player.rating}
                 </span>
               </div>
             </div>
 
-            {/* Rating Badge */}
-            <div
-              className={`px-2 py-1 rounded ${
-                player.rank === 1
-                  ? "bg-amber-500/20"
-                  : player.rank === 2
-                    ? "bg-slate-600/30"
-                    : player.rank === 3
-                      ? "bg-orange-500/20"
-                      : "bg-slate-700/30"
-              }`}
-            >
-              <span
-                className={`code-font text-xs ${getRankColor(player.rank)}`}
-              >
-                {player.rating}
-              </span>
-            </div>
+            {/* Rating Badge (Optional - removed for cleaner look as it's already shown below name) */}
           </div>
         ))}
       </div>
@@ -174,9 +157,9 @@ export default function MiniLeaderboard() {
       {/* View Full Leaderboard Link */}
       <button
         onClick={handleViewFullClick}
-        className="w-full mt-4 py-2 bg-slate-800/40 hover:bg-slate-800/60 border border-slate-700/50 rounded-lg code-font text-xs text-slate-300 transition-all"
+        className="w-full mt-4 py-3 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs font-medium text-slate-400 hover:text-emerald-400 transition-all"
       >
-        View Full Leaderboard
+        <span className="font-mono font-bold tracking-wide">VIEW FULL LEADERBOARD</span>
       </button>
     </div>
   );

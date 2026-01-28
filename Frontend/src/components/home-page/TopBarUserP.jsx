@@ -18,39 +18,17 @@ export default function TopBarUserP() {
   };
 
   return (
-    <div className="flex items-center justify-between gap-4 px-4 py-3 bg-[#2a2a2e] border-b border-slate-700/50">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={handleProfileClick}
-          className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-700/30 transition-colors group"
-        >
-          {/* Profile Image */}
-          <div className="w-9 h-9 rounded-full overflow-hidden bg-slate-600 flex items-center justify-center shrink-0 ring-2 ring-slate-700 group-hover:ring-slate-500 transition-all">
-            <img
-              src={userProfileImgUrl}
-              alt={userName}
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                e.target.src = "/default-profile.png";
-              }}
-            />
-          </div>
+    <div className="flex items-center justify-between gap-6 px-6 py-4 bg-[#09090b] border-b border-slate-800 sticky top-0 z-40 backdrop-blur-md bg-opacity-90">
 
-          {/* Username and Flag */}
-          <div className="flex items-center gap-2">
-            <span className="pixel-font text-sm text-slate-200 group-hover:text-white transition-colors">
-              {userName}
-            </span>
-          </div>
-        </button>
+      {/* Search Bar - Expanded */}
+      <div className="flex-1 max-w-2xl">
+        <SearchBar />
       </div>
 
-      {/* Search Bar - Centered with flex-1 */}
-      <SearchBar />
-
-      {/* Right side - Streak and Logout */}
-      <div className="flex items-center gap-3">
+      {/* Right side - Streak and Actions */}
+      <div className="flex items-center gap-4">
         <Streak />
+        <div className="h-6 w-px bg-slate-800"></div>
         <LogoutButton />
       </div>
     </div>

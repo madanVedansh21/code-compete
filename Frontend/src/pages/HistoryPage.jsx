@@ -78,26 +78,26 @@ export default function HistoryPage() {
   const getResultBadge = (result) => {
     if (result === "win") {
       return (
-        <div className="px-3 py-1 bg-emerald-500/20 border border-emerald-500/30 rounded-lg flex items-center gap-1.5">
-          <Trophy className="w-4 h-4 text-emerald-400" strokeWidth={2} />
-          <span className="code-font text-xs font-bold text-emerald-400">
+        <div className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center gap-1.5">
+          <Trophy className="w-3.5 h-3.5 text-emerald-500" strokeWidth={2} />
+          <span className="font-mono text-xs font-bold text-emerald-500 tracking-wide">
             VICTORY
           </span>
         </div>
       );
     } else if (result === "loss") {
       return (
-        <div className="px-3 py-1 bg-red-500/20 border border-red-500/30 rounded-lg flex items-center gap-1.5">
-          <Target className="w-4 h-4 text-red-400" strokeWidth={2} />
-          <span className="code-font text-xs font-bold text-red-400">
+        <div className="px-3 py-1 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-1.5">
+          <Target className="w-3.5 h-3.5 text-red-500" strokeWidth={2} />
+          <span className="font-mono text-xs font-bold text-red-500 tracking-wide">
             DEFEAT
           </span>
         </div>
       );
     } else {
       return (
-        <div className="px-3 py-1 bg-slate-500/20 border border-slate-500/30 rounded-lg flex items-center gap-1.5">
-          <span className="code-font text-xs font-bold text-slate-400">
+        <div className="px-3 py-1 bg-slate-500/10 border border-slate-500/20 rounded-lg flex items-center gap-1.5">
+          <span className="font-mono text-xs font-bold text-slate-400 tracking-wide">
             DRAW
           </span>
         </div>
@@ -106,43 +106,42 @@ export default function HistoryPage() {
   };
 
   return (
-    <div className="w-full h-screen">
+    <div className="w-full h-screen bg-[#09090b]">
       <Sidebar />
       <div className="ml-56 flex flex-col h-screen">
         <TopBar />
-        <div className="flex-1 bg-[#1e1e20] overflow-y-auto">
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
           <div className="max-w-7xl mx-auto px-8 py-8">
             {/* Header */}
             <div className="mb-8">
-              <h1 className="code-font text-3xl text-white font-bold mb-2">
+              <h1 className="font-mono text-3xl text-slate-100 font-bold mb-2 tracking-tight">
                 Match History
               </h1>
-              <p className="text-slate-400 text-sm">
+              <p className="text-slate-400 text-sm font-sans">
                 Review your past coding battles and performance
               </p>
             </div>
 
             {/* Loading State */}
             {loading ? (
-              <div className="flex items-center justify-center py-20">
-                <div className="inline-block w-8 h-8 border-4 border-slate-600 border-t-emerald-500 rounded-full animate-spin"></div>
+              <div className="flex items-center justify-center py-20 bg-[#0c0c0e] rounded-xl border border-slate-800">
+                <div className="inline-block w-8 h-8 border-4 border-slate-700 border-t-emerald-500 rounded-full animate-spin"></div>
               </div>
             ) : error ? (
               /* Error State */
-              <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-8 text-center">
-                <p className="text-red-400 text-lg">{error}</p>
+              <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-8 text-center">
+                <p className="text-red-400 text-lg font-mono">{error}</p>
               </div>
             ) : matches.length === 0 ? (
               /* Empty State */
-              <div className="bg-[#232328] rounded-xl border border-slate-700/60 p-12 text-center">
-                <Code2
-                  className="w-16 h-16 text-slate-600 mx-auto mb-4"
-                  strokeWidth={1.5}
-                />
-                <h2 className="code-font text-xl text-white mb-2">
+              <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-16 text-center">
+                <div className="w-16 h-16 bg-slate-800/50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-800">
+                  <Code2 className="w-8 h-8 text-slate-600" strokeWidth={1.5} />
+                </div>
+                <h2 className="font-mono text-xl text-slate-200 mb-2 font-bold">
                   No matches yet
                 </h2>
-                <p className="text-slate-400 text-sm">
+                <p className="text-slate-500 text-sm font-sans">
                   Start your coding journey by finding your first match!
                 </p>
               </div>
@@ -152,12 +151,12 @@ export default function HistoryPage() {
                 {matches.map((match) => (
                   <div
                     key={match.id}
-                    className="bg-[#232328] rounded-xl border border-slate-700/60 p-6 hover:border-slate-600 transition-all duration-200"
+                    className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-6 hover:border-slate-700 transition-all duration-200 group hover:shadow-lg hover:shadow-black/20"
                   >
                     <div className="flex items-center justify-between gap-6">
                       {/* Left Section - Opponent Info */}
                       <div className="flex items-center gap-4 flex-1">
-                        <div className="w-16 h-16 rounded-lg overflow-hidden bg-slate-800 border-2 border-slate-700/50 shrink-0">
+                        <div className="w-14 h-14 rounded-lg overflow-hidden bg-slate-800 border border-slate-700 shrink-0">
                           <img
                             src={match.opponentAvatar || "/default-profile.png"}
                             alt={match.opponentName}
@@ -169,17 +168,16 @@ export default function HistoryPage() {
                         </div>
 
                         <div className="flex-1 min-w-0">
-                          <h3 className="code-font text-lg text-white font-bold truncate mb-1">
+                          <h3 className="font-mono text-lg text-slate-100 font-bold truncate mb-1">
                             vs {match.opponentName}
                           </h3>
                           <div className="flex items-center gap-3 text-sm">
-                            <span className="text-slate-400">
+                            <span className="text-slate-500 font-sans">
                               Rating:{" "}
-                              <span className="text-emerald-400 font-bold">
+                              <span className="text-emerald-500 font-mono font-bold">
                                 {match.opponentRating || 800}
                               </span>
                             </span>
-                            <span className="text-slate-600">•</span>
                           </div>
                         </div>
                       </div>
@@ -190,9 +188,9 @@ export default function HistoryPage() {
                       </div>
 
                       {/* Right Section - Date */}
-                      <div className="flex items-center gap-2 text-slate-400 shrink-0">
+                      <div className="flex items-center gap-2 text-slate-500 shrink-0">
                         <Calendar className="w-4 h-4" strokeWidth={2} />
-                        <span className="code-font text-sm">
+                        <span className="font-mono text-xs">
                           {formatDate(match.playedAt)}
                         </span>
                       </div>
@@ -206,7 +204,7 @@ export default function HistoryPage() {
                     <button
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={page === 1}
-                      className="p-2 bg-slate-700/50 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                      className="p-2.5 bg-[#0c0c0e] border border-slate-800 hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed text-slate-300 rounded-lg transition-colors"
                     >
                       <ChevronLeft className="w-5 h-5" strokeWidth={2} />
                     </button>
@@ -222,15 +220,14 @@ export default function HistoryPage() {
                         .map((p, idx, arr) => (
                           <React.Fragment key={p}>
                             {idx > 0 && arr[idx - 1] !== p - 1 && (
-                              <span className="text-slate-600 px-2">...</span>
+                              <span className="text-slate-600 px-2 font-mono">...</span>
                             )}
                             <button
                               onClick={() => setPage(p)}
-                              className={`code-font min-w-10 h-10 px-3 rounded-lg transition-colors ${
-                                page === p
-                                  ? "bg-emerald-500 text-white font-bold"
-                                  : "bg-slate-700/50 hover:bg-slate-700 text-slate-300"
-                              }`}
+                              className={`font-mono min-w-10 h-10 px-3 rounded-lg transition-colors border ${page === p
+                                  ? "bg-emerald-600 border-emerald-500 text-white font-bold shadow-lg shadow-emerald-500/20"
+                                  : "bg-[#0c0c0e] border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-slate-200"
+                                }`}
                             >
                               {p}
                             </button>
@@ -243,7 +240,7 @@ export default function HistoryPage() {
                         setPage((p) => Math.min(totalPages, p + 1))
                       }
                       disabled={page === totalPages}
-                      className="p-2 bg-slate-700/50 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                      className="p-2.5 bg-[#0c0c0e] border border-slate-800 hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed text-slate-300 rounded-lg transition-colors"
                     >
                       <ChevronRight className="w-5 h-5" strokeWidth={2} />
                     </button>
@@ -251,9 +248,9 @@ export default function HistoryPage() {
                 )}
 
                 {/* Stats Summary */}
-                <div className="mt-8 bg-[#232328] rounded-xl border border-slate-700/60 p-6">
-                  <p className="text-slate-400 text-sm text-center">
-                    Showing {matches.length} of {totalMatches} total matches
+                <div className="mt-8">
+                  <p className="text-slate-500 text-xs font-mono text-center uppercase tracking-wider">
+                    Showing {matches.length} of {totalMatches} matches
                   </p>
                 </div>
               </div>

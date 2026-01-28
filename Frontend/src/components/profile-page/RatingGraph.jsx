@@ -65,9 +65,9 @@ export default function RatingGraph({ userId }) {
 
   if (loading) {
     return (
-      <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-8 shadow-md">
+      <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-8 shadow-sm">
         <div className="flex items-center justify-center h-64">
-          <div className="inline-block w-8 h-8 border-4 border-slate-600 border-t-emerald-500 rounded-full animate-spin"></div>
+          <div className="inline-block w-8 h-8 border-4 border-slate-700 border-t-emerald-500 rounded-full animate-spin"></div>
         </div>
       </div>
     );
@@ -75,8 +75,8 @@ export default function RatingGraph({ userId }) {
 
   if (error) {
     return (
-      <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-8 shadow-md">
-        <div className="flex items-center justify-center h-64 text-red-400">
+      <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-8 shadow-sm">
+        <div className="flex items-center justify-center h-64 text-red-400 font-mono text-sm">
           Error loading rating graph
         </div>
       </div>
@@ -85,14 +85,16 @@ export default function RatingGraph({ userId }) {
 
   if (ratingData.length === 0) {
     return (
-      <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-8 shadow-md">
-        <div className="flex items-center gap-2 mb-6">
-          <TrendingUp className="w-6 h-6 text-emerald-400" strokeWidth={2} />
-          <h3 className="code-font text-xl text-white font-bold">
+      <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-8 shadow-sm">
+        <div className="flex items-center gap-3 mb-8">
+          <div className="p-2 bg-emerald-500/10 rounded-lg">
+            <TrendingUp className="w-5 h-5 text-emerald-500" strokeWidth={2} />
+          </div>
+          <h3 className="font-mono text-lg text-slate-100 font-bold tracking-tight">
             Rating Progress
           </h3>
         </div>
-        <div className="flex items-center justify-center h-64 text-slate-400">
+        <div className="flex items-center justify-center h-64 text-slate-400 text-sm">
           No rating data available yet. Play matches to see your progress!
         </div>
       </div>
@@ -102,11 +104,11 @@ export default function RatingGraph({ userId }) {
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-[#1e1e20] border border-slate-700 rounded-lg p-3 shadow-xl">
-          <p className="text-slate-300 text-sm mb-1">
+        <div className="bg-[#09090b] border border-slate-800 rounded-lg p-3 shadow-xl">
+          <p className="text-slate-400 text-xs mb-1 font-mono">
             {payload[0].payload.date}
           </p>
-          <p className="code-font text-emerald-400 font-bold text-lg">
+          <p className="font-mono text-emerald-400 font-bold text-sm">
             Rating: {payload[0].value}
           </p>
         </div>
@@ -116,10 +118,12 @@ export default function RatingGraph({ userId }) {
   };
 
   return (
-    <div className="bg-[#232328] rounded-2xl border border-slate-700/60 p-8 shadow-md">
-      <div className="flex items-center gap-2 mb-6">
-        <TrendingUp className="w-6 h-6 text-emerald-400" strokeWidth={2} />
-        <h3 className="code-font text-xl text-white font-bold">
+    <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-8 shadow-sm">
+      <div className="flex items-center gap-3 mb-8">
+        <div className="p-2 bg-emerald-500/10 rounded-lg">
+          <TrendingUp className="w-5 h-5 text-emerald-500" strokeWidth={2} />
+        </div>
+        <h3 className="font-mono text-lg text-slate-100 font-bold tracking-tight">
           Rating Progress
         </h3>
       </div>
@@ -129,26 +133,30 @@ export default function RatingGraph({ userId }) {
           data={ratingData}
           margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.3} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.5} />
           <XAxis
             dataKey="date"
-            stroke="#94a3b8"
-            style={{ fontSize: "12px", fontFamily: "monospace" }}
+            stroke="#64748b"
+            tick={{ fill: '#64748b', fontSize: 11, fontFamily: 'monospace' }}
+            tickLine={{ stroke: '#334155' }}
+            axisLine={{ stroke: '#334155' }}
           />
           <YAxis
-            stroke="#94a3b8"
-            style={{ fontSize: "12px", fontFamily: "monospace" }}
+            stroke="#64748b"
+            tick={{ fill: '#64748b', fontSize: 11, fontFamily: 'monospace' }}
+            tickLine={{ stroke: '#334155' }}
+            axisLine={{ stroke: '#334155' }}
             domain={["dataMin - 20", "dataMax + 20"]}
           />
-          <Tooltip content={<CustomTooltip />} />
-          <Legend wrapperStyle={{ paddingTop: "20px" }} iconType="line" />
+          <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#334155', strokeWidth: 1 }} />
+          <Legend wrapperStyle={{ paddingTop: "20px", fontSize: "12px", fontFamily: "monospace" }} iconType="circle" />
           <Line
             type="monotone"
             dataKey="rating"
             stroke="#10b981"
-            strokeWidth={3}
-            dot={{ fill: "#10b981", r: 4 }}
-            activeDot={{ r: 6, fill: "#10b981" }}
+            strokeWidth={2}
+            dot={{ fill: "#10b981", r: 3, strokeWidth: 0 }}
+            activeDot={{ r: 5, fill: "#10b981", stroke: "#064e3b", strokeWidth: 2 }}
             name="Rating"
           />
         </LineChart>

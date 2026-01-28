@@ -49,24 +49,24 @@ export default function Streak() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-700/30 min-w-17.5">
-        <div className="w-5 h-5 animate-pulse bg-slate-600 rounded"></div>
-        <span className="pixel-font text-xs text-slate-400">...</span>
+      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800/50 min-w-[70px]">
+        <div className="w-5 h-5 animate-pulse bg-slate-700 rounded"></div>
+        <span className="font-mono text-xs text-slate-500">...</span>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-700/30 hover:bg-slate-700/40 transition-colors shrink-0">
+    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800/50 hover:bg-slate-800 transition-colors shrink-0 border border-slate-700/50 hover:border-slate-700">
       <img
         src="/streak-img.png"
         alt="Streak"
-        className="w-5 h-5 object-contain shrink-0"
+        className="w-4 h-4 object-contain shrink-0"
         onError={(e) => {
           e.target.style.display = "none";
         }}
       />
-      <span className="pixel-font text-xs text-amber-400 font-semibold whitespace-nowrap">
+      <span className="font-mono text-xs text-amber-500 font-bold whitespace-nowrap">
         {streakData.streakCount || 0}
       </span>
     </div>

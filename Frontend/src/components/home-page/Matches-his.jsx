@@ -88,91 +88,85 @@ export default function MatchesHistory() {
   };
 
   return (
-    <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6">
+
+    <div className="bg-[#0c0c0e] rounded-xl border border-slate-800 p-6 shadow-sm flex flex-col">
       {/* Header */}
-      <div className="flex items-center gap-2 mb-4">
-        <Swords className="w-5 h-5 text-emerald-500" strokeWidth={2} />
-        <h2 className="code-font text-sm text-white font-semibold">
-          Daily Match History
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-2 bg-emerald-500/10 rounded-lg">
+          <Swords className="w-4 h-4 text-emerald-500" strokeWidth={2} />
+        </div>
+        <h2 className="font-mono text-sm text-slate-100 font-bold uppercase tracking-wider">
+          Match History
         </h2>
       </div>
 
       {/* Matches List */}
-      <div className="space-y-2 overflow-y-auto pr-2 custom-scrollbar max-h-75">
+      <div className="space-y-3 overflow-y-auto pr-2 custom-scrollbar min-h-0">
         {loading ? (
-          <div className="flex items-center justify-center py-8">
-            <div className="inline-block w-6 h-6 border-2 border-slate-600 border-t-emerald-500 rounded-full animate-spin"></div>
+          <div className="flex items-center justify-center py-12">
+            <div className="inline-block w-6 h-6 border-2 border-slate-700 border-t-emerald-500 rounded-full animate-spin"></div>
           </div>
         ) : matches.length > 0 ? (
           matches.map((match) => (
             <div
               key={match.id}
-              className="bg-slate-700/30 border border-slate-700/50 rounded-lg p-3 hover:bg-slate-700/40 transition-colors"
+              className="group bg-[#0c0c0e] border border-slate-800 rounded-lg p-4 hover:border-slate-700 hover:shadow-md transition-all duration-200"
             >
               <div className="flex items-center justify-between">
                 {/* Opponent Info */}
                 <div className="flex items-center gap-3 flex-1">
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                      match.result === "win"
-                        ? "bg-emerald-500/20 text-emerald-500"
-                        : match.result === "loss"
-                          ? "bg-red-500/20 text-red-500"
-                          : "bg-slate-600/50 text-slate-400"
-                    }`}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center border ${match.result === "win"
+                      ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500"
+                      : match.result === "loss"
+                        ? "bg-red-500/10 border-red-500/20 text-red-500"
+                        : "bg-slate-800 border-slate-700 text-slate-400"
+                      }`}
                   >
                     <Trophy className="w-4 h-4" strokeWidth={2} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="code-font text-xs text-slate-200 truncate">
-                      vs {match.opponentName}
+                    <p className="font-mono text-xs text-slate-400 mb-0.5">VS</p>
+                    <p className="text-sm font-medium text-slate-200 truncate font-sans">
+                      {match.opponentName}
                     </p>
                   </div>
                 </div>
 
                 {/* Result & Date */}
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <p
-                      className={`code-font text-xs font-semibold ${
-                        match.result === "win"
-                          ? "text-emerald-500"
-                          : match.result === "loss"
-                            ? "text-red-500"
-                            : "text-slate-400"
+                <div className="flex flex-col items-end gap-1">
+                  <p
+                    className={`font-mono text-xs font-bold tracking-wide ${match.result === "win"
+                      ? "text-emerald-500"
+                      : match.result === "loss"
+                        ? "text-red-500"
+                        : "text-slate-400"
                       }`}
-                    >
-                      {match.result === "win"
-                        ? "VICTORY"
-                        : match.result === "loss"
-                          ? "DEFEAT"
-                          : "DRAW"}
-                    </p>
-                    <div className="flex items-center gap-1 justify-end mt-0.5">
-                      <Calendar
-                        className="w-3 h-3 text-slate-500"
-                        strokeWidth={2}
-                      />
-                      <p className="text-xs text-slate-500">
-                        {formatDate(match.date)}
-                      </p>
-                    </div>
-                  </div>
+                  >
+                    {match.result === "win"
+                      ? "VICTORY"
+                      : match.result === "loss"
+                        ? "DEFEAT"
+                        : "DRAW"}
+                  </p>
+                  <p className="text-xs text-slate-500 font-sans">
+                    {formatDate(match.date)}
+                  </p>
                 </div>
               </div>
             </div>
           ))
         ) : (
-          <div className="text-center py-6">
+          <div className="flex flex-col items-center justify-center h-48 text-center bg-slate-900/20 rounded-lg border border-slate-800/50 border-dashed">
             <Swords
-              className="w-10 h-10 text-slate-600 mx-auto mb-2"
+              className="w-8 h-8 text-slate-700 mx-auto mb-3"
               strokeWidth={1.5}
             />
-            <p className="code-font text-sm text-slate-400">
-              No matches played till now
+            <p className="text-sm text-slate-400 font-medium">
+              No matches yet
             </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Play now to see your match history here
+            <p className="text-xs text-slate-600 mt-1 max-w-[150px]">
+              Complete your first duel to see it here
             </p>
           </div>
         )}
@@ -180,12 +174,13 @@ export default function MatchesHistory() {
 
       {/* See More Button */}
       {matches.length > 0 && totalMatches > 4 && (
-        <div className="mt-4 pt-4 border-t border-slate-700/50">
+        <div className="mt-4 pt-4 border-t border-slate-800">
           <button
             onClick={() => navigate("/history")}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-700/30 border border-slate-700/50 rounded-lg code-font text-xs text-slate-300 hover:bg-slate-700/50 transition-colors group"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs font-medium text-slate-400 hover:text-emerald-400 transition-all group"
           >
-            View All Matches ({totalMatches})
+            <span className="font-mono">VIEW ALL MATCHES</span>
+            <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
           </button>
         </div>
       )}
