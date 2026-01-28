@@ -183,9 +183,6 @@ const LandingPage = () => {
         <section className="py-12">
           <div className="mb-20 space-y-4">
             <h2 className="text-3xl md:text-5xl font-bold">Built for <span className="text-emerald-500">Performance.</span></h2>
-            <p className="text-slate-400 max-w-2xl text-lg">
-              No bloat. No plugins. Just a highly optimized C++ environment designed for competitive programming excellence.
-            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[320px]">
@@ -263,34 +260,7 @@ const LandingPage = () => {
 
           </div>
         </section>
-
-        {/* FINAL CTA */}
-        <section className="py-32 text-center relative">
-          <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/10 to-transparent pointer-events-none"></div>
-          <h2 className="text-4xl md:text-6xl font-bold mb-10 tracking-tight">Ready to compile?</h2>
-          <button
-            onClick={handleCtaClick}
-            className="px-12 py-6 bg-white text-black font-bold text-xl tracking-wide rounded hover:bg-emerald-400 hover:scale-105 transition-all duration-300 shadow-2xl"
-          >
-            START MATCHING
-          </button>
-        </section>
-
       </main>
-
-      {/* FOOTER */}
-      <footer className="border-t border-slate-800 bg-[#0c0c0e] py-12 relative z-10">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="text-slate-600 text-sm font-mono">
-            © 2026 CodeCompete Inc. All rights reserved.
-          </div>
-          <div className="flex gap-8 text-sm font-medium text-slate-500">
-            <a href="#" className="hover:text-emerald-500 transition-colors">Privacy</a>
-            <a href="#" className="hover:text-emerald-500 transition-colors">Terms</a>
-            <a href="#" className="hover:text-emerald-500 transition-colors">GitHub</a>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 };
