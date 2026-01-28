@@ -63,6 +63,15 @@ const LandingPage = () => {
           </div>
 
           <div className="flex items-center gap-8">
+            {user ? (
+              <Link to="/dashboard" className="text-sm font-medium text-slate-400 hover:text-emerald-500 transition-colors">
+                Dashboard
+              </Link>
+            ) : (
+              <a href={`${import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000'}/auth/google`} className="text-sm font-medium text-slate-400 hover:text-emerald-500 transition-colors">
+                Login
+              </a>
+            )}
             <button
               onClick={handleCtaClick}
               className="px-6 py-3 bg-white text-black text-sm font-bold tracking-wide rounded hover:bg-emerald-400 hover:shadow-[0_0_20px_rgba(52,211,153,0.5)] transition-all duration-300"
@@ -93,8 +102,8 @@ const LandingPage = () => {
             </div>
 
             <p className="text-xl text-slate-400 max-w-lg leading-relaxed border-l-2 border-slate-800 pl-6">
-              The premium 1v1 protocol for C++ developers.
-              Real-time compilation, memory-safe execution environments, and pure Elo-based rankings.
+              The ultimate platform for competitive programmers. Challenge others in real-time,
+              climb the leaderboards, and code your way to victory.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-6 pt-4">
@@ -111,7 +120,7 @@ const LandingPage = () => {
 
           {/* Right Visual - Code / Terminal Block */}
           <div className="flex-1 w-full lg:max-w-xl perspective-[2000px]">
-            <div className="relative w-full aspect-square md:aspect-video lg:aspect-square bg-[#0c0c0e] border border-slate-800 rounded-lg overflow-hidden shadow-2xl transform transition-transform hover:scale-[1.02] duration-500 group">
+            <div className="relative w-full aspect-square md:aspect-video lg:aspect-square bg-[#0c0c0e] border border-slate-800 rounded-lg overflow-hidden shadow-2xl group">
 
               {/* Terminal Header */}
               <div className="h-12 bg-[#09090b] border-b border-slate-800 flex items-center px-4 justify-between">
@@ -143,7 +152,7 @@ const LandingPage = () => {
                   </div>
                   <div className="flex justify-between items-center mb-6">
                     <span className="text-xs text-slate-500 uppercase tracking-widest font-bold">Session Context</span>
-                    <span className="text-xs text-emerald-500 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20 animate-pulse">LIVE</span>
+                    <span className="text-xs text-emerald-500 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">LIVE</span>
                   </div>
                   <div className="grid grid-cols-2 gap-8">
                     <div>
@@ -167,22 +176,7 @@ const LandingPage = () => {
         </section>
 
 
-        {/* METRICS STRIP */}
-        <section className="py-24 border-y border-slate-800/50 my-24 bg-[#09090b]/50 backdrop-blur-sm">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
-            {[
-              { label: "Active Compilers", value: "CXX_20" },
-              { label: "Avg Execution Time", value: "45ms" },
-              { label: "Test Cases Run", value: "2.4M+" },
-              { label: "Uptime", value: "99.99%" }
-            ].map((stat, i) => (
-              <div key={i} className="text-center md:text-left group cursor-default">
-                <h3 className="text-4xl font-mono font-bold text-slate-200 mb-2 group-hover:text-emerald-400 transition-colors duration-300">{stat.value}</h3>
-                <p className="text-xs text-slate-500 uppercase tracking-widest font-bold group-hover:text-emerald-500/50 transition-colors duration-300">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+
 
 
         {/* FEATURE GRID */}

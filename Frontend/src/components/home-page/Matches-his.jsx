@@ -62,7 +62,7 @@ export default function MatchesHistory() {
       // console.log("matches fetched ho gye ");
 
       if (data.success) {
-        console.log("Setting matches:", data.matches?.length || 0);
+        // console.log("Setting matches:", data.matches?.length || 0);
         setMatches(data.matches || []);
         setTotalMatches(data.total || 0);
       } else {
@@ -73,7 +73,7 @@ export default function MatchesHistory() {
       console.error("Failed to fetch matches:", error);
       setMatches([]);
     } finally {
-      console.log("Setting loading to false");
+      // console.log("Setting loading to false");
       setLoading(false);
     }
   };
