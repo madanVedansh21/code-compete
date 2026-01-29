@@ -29,7 +29,7 @@ export default function Sidebar() {
       <div className="h-full flex flex-col">
         <div className="px-6 py-6">
           <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-5 h-5 bg-emerald-500 rounded-sm"></div>
+
             <div className="flex flex-col">
               <span className="font-mono font-bold text-lg text-slate-100 leading-none group-hover:text-emerald-400 transition-colors">
                 CodeCompete

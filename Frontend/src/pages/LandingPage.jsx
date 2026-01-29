@@ -58,7 +58,7 @@ const LandingPage = () => {
       <nav className="fixed top-0 left-0 w-full z-50 border-b border-slate-800 bg-[#09090b]/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-6 h-24 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-5 h-5 bg-emerald-500 rounded-sm shadow-[0_0_15px_rgba(16,185,129,0.5)]"></div>
+            {/* <div className="w-5 h-5 bg-emerald-500 rounded-sm shadow-[0_0_15px_rgba(16,185,129,0.5)]"></div> */}
             <span className="font-mono font-bold tracking-tight text-xl">CodeCompete_</span>
           </div>
 
@@ -152,7 +152,6 @@ const LandingPage = () => {
                   </div>
                   <div className="flex justify-between items-center mb-6">
                     <span className="text-xs text-slate-500 uppercase tracking-widest font-bold">Session Context</span>
-                    <span className="text-xs text-emerald-500 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">LIVE</span>
                   </div>
                   <div className="grid grid-cols-2 gap-8">
                     <div>

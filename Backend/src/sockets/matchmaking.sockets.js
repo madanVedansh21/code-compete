@@ -28,6 +28,7 @@ export function matchmakingHandlers(io, socket) {
   // USER CLICKS "FIND DUEL"
   socket.on("queue:join", async () => {
     try {
+      // console.log(`is it joinign 2 debugg hojaa `);
       console.log(` User ${userId} joined matchmaking queue`);
 
       // 1. Add user to queue
