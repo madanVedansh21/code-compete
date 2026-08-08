@@ -2,6 +2,8 @@
 
 > **Competitive programming, reimagined as real-time 1v1 duels.**
 
+This README update was prepared automatically by [Imperavis](https://github.com/madanVedansh21/Imperavis) — Vedansh's personal AI agent, built by him and connected to his developer/workflow accounts to inspect the project and maintain documentation.
+
 CodeCompete_ is a full-stack competitive programming platform where developers can sign in, find an opponent, solve the same coding challenge in a live arena, submit code against test cases, and climb an Elo-based leaderboard. It combines the feel of LeetCode-style problem solving with multiplayer matchmaking, live presence, match history, streaks, rating graphs, friend requests, and profile analytics.
 
 The project is built as a MERN-style app with a React/Vite frontend, an Express + Socket.IO backend, MongoDB for persistent user/match data, Redis for real-time queue/presence/rate-limit state, and the Piston API for sandboxed code execution.
@@ -343,7 +345,3 @@ Stores rating history points used to render profile rating graphs.
 **Vedansh Madan**  
 IIIT Nagpur CSE '28 • Full-stack developer  
 LinkedIn: [vedansh-madan-100a49312](https://www.linkedin.com/in/vedansh-madan-100a49312)
-
----
-
-This README update was prepared automatically by [Imperavis](https://github.com/madanVedansh21/Imperavis) — Vedansh's personal AI agent, built by him and connected to his developer/workflow accounts to inspect the project and maintain documentation.
