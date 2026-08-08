@@ -346,4 +346,4 @@ LinkedIn: [vedansh-madan-100a49312](https://www.linkedin.com/in/vedansh-madan-10
 
 ---
 
-If you are reading this README from the repository: this project is not just a UI mockup. It includes real authentication, matchmaking, WebSocket rooms, code execution, test-case validation, Elo ratings, streak tracking, friend requests, profile analytics, and leaderboard logic wired across the frontend and backend.
+This README update was prepared automatically by [Imperavis](https://github.com/madanVedansh21/Imperavis) — Vedansh's personal AI agent, built by him and connected to his developer/workflow accounts to inspect the project and maintain documentation.
