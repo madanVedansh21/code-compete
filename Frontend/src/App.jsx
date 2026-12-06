@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import LandingPage from "./pages/LandingPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import AuthCallback from "./pages/AuthCallback.jsx";
+import AuthPage from "./pages/AuthPage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import FriendsPage from "./pages/FriendsPage.jsx";
 import UserProfile from "./pages/UserProfile.jsx";
@@ -86,6 +87,8 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/login" element={<AuthPage mode="login" />} />
+        <Route path="/signup" element={<AuthPage mode="signup" />} />
         <Route path="/oauth-success" element={<AuthCallback />} />
       </Routes>
     </Router>

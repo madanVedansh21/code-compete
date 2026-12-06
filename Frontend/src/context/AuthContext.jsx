@@ -74,10 +74,37 @@ export function AuthProvider({ children }) {
     checkAuth();
   }, []);
 
+  const completeAuthSession = (token, userData = null) => {
+    localStorage.setItem("token", token);
+    const secureFlag = window.location.protocol === "https:" ? "; secure" : "";
+    document.cookie = `token=${token}; path=/${secureFlag}; samesite=strict`;
+    if (userData) {
+      setUser(userData);
+    }
+  };
+
+  const logout = async () => {
+    try {
+      const baseUrl =
+        import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+      await fetch(`${baseUrl}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {
+      // Ignore network errors on logout; still clear local session
+    }
+    localStorage.removeItem("token");
+    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+    setUser(null);
+  };
+
   const value = {
     user,
     setUser,
     loading,
+    completeAuthSession,
+    logout,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -15,7 +15,7 @@ const LandingPage = () => {
     if (user) {
       navigate('/dashboard');
     } else {
-      window.location.href = `${import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000'}/auth/google`;
+      navigate('/login');
     }
   };
 
@@ -68,9 +68,14 @@ const LandingPage = () => {
                 Dashboard
               </Link>
             ) : (
-              <a href={`${import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000'}/auth/google`} className="text-sm font-medium text-slate-400 hover:text-emerald-500 transition-colors">
-                Login
-              </a>
+              <div className="flex items-center gap-6">
+                <Link to="/login" className="text-sm font-medium text-slate-400 hover:text-emerald-500 transition-colors">
+                  Login
+                </Link>
+                <Link to="/signup" className="text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors">
+                  Sign Up
+                </Link>
+              </div>
             )}
             <button
               onClick={handleCtaClick}

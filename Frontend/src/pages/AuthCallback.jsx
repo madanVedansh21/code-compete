@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 
 export default function AuthCallback() {
   const navigate = useNavigate();
-  const { setUser } = useAuth();
+  const { setUser, completeAuthSession } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -15,25 +15,19 @@ export default function AuthCallback() {
 
       if (token) {
         try {
-          // console.log("Token received from URL:", token); // working till here
-          // Store token in both localStorage and cookie
-          localStorage.setItem("token", token);
-          document.cookie = `token=${token}; path=/; secure=${location.protocol === "https:"}; samesite=strict`;
+          completeAuthSession(token);
           const apiBaseUrl =
             import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
-          // console.log("Fetching user from:", `${apiBaseUrl}/api/user/getuser`);
           const response = await fetch(`${apiBaseUrl}/api/user/getuser`, {
             headers: { Authorization: `Bearer ${token}` },
-            credentials: "include", // Important: allows cookies to be sent/received
+            credentials: "include",
           });
-          // console.log("Response status kya yaha se a rha ? :", response.status);
           if (!response.ok) {
             const errorText = await response.text();
             console.error("Backend error:", errorText);
             throw new Error("Failed to fetch user");
           }
           const userObj = await response.json();
-          // console.log("User fetched successfully:", userObj);
           if (userObj.success && userObj.data) {
             setUser(userObj.data);
           } else {
@@ -45,12 +39,12 @@ export default function AuthCallback() {
           console.error("Error in AuthCallback:", err);
           setError("Failed to log in. Please try again.");
           setLoading(false);
-          setTimeout(() => navigate("/"), 2000);
+          setTimeout(() => navigate("/login"), 2000);
         }
       } else {
         setError("No token found. Redirecting...");
         setLoading(false);
-        setTimeout(() => navigate("/"), 2000);
+        setTimeout(() => navigate("/login"), 2000);
       }
     };
     fetchUser();

@@ -9,7 +9,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const { user, setUser } = useAuth();
+  const { user, logout } = useAuth();
   const dropdownRef = useRef(null);
 
   useEffect(() => {
@@ -31,9 +31,8 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    setUser(null);
+  const handleLogout = async () => {
+    await logout();
     setDropdownOpen(false);
     navigate("/");
   };
@@ -48,7 +47,11 @@ const Navbar = () => {
   ];
 
   const handleLogin = () => {
-    window.location.href = `${import.meta.env.VITE_BACKEND_URL}/auth/google`;
+    navigate("/login");
+  };
+
+  const handleSignup = () => {
+    navigate("/signup");
   };
 
   return (
@@ -86,9 +89,9 @@ const Navbar = () => {
                   className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-800/50 transition-colors border border-transparent hover:border-slate-700"
                 >
                   <img
-                    src={user.avatarUrl}
+                    src={user.avatarUrl || "/default-profile.png"}
                     alt="avatar"
-                    className="w-8 h-8 rounded-full border border-slate-600"
+                    className="w-8 h-8 rounded-full border border-slate-600 object-cover"
                   />
                   <span className="text-sm font-medium text-slate-300 hidden sm:block">
                     {user.fullName?.split(" ")[0] || "User"}
@@ -128,12 +131,20 @@ const Navbar = () => {
                 )}
               </div>
             ) : (
-              <button
-                onClick={handleLogin}
-                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded transition-colors"
-              >
-                Login with Google
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handleLogin}
+                  className="px-4 py-2 border border-slate-700 hover:border-emerald-500 text-slate-200 text-sm font-medium rounded transition-colors"
+                >
+                  Login
+                </button>
+                <button
+                  onClick={handleSignup}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded transition-colors"
+                >
+                  Sign Up
+                </button>
+              </div>
             )}
           </div>
         </div>

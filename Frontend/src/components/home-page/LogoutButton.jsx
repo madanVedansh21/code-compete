@@ -5,23 +5,11 @@ import { LogOut } from "lucide-react";
 
 export default function LogoutButton() {
   const navigate = useNavigate();
-  const { setUser } = useAuth();
+  const { logout } = useAuth();
 
-  const handleLogout = () => {
-    // Clear localStorage
+  const handleLogout = async () => {
+    await logout();
     localStorage.clear();
-
-    // Clear all cookies
-    document.cookie.split(";").forEach((cookie) => {
-      const eqPos = cookie.indexOf("=");
-      const name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
-      document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
-    });
-
-    // Clear user state
-    setUser(null);
-
-    // Navigate to landing page
     navigate("/");
   };
 
