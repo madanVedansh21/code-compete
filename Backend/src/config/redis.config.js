@@ -27,14 +27,14 @@ function createRedisInstance() {
     keepAlive: 30000, // Keep connection alive
   };
 
-  // Enable TLS for Redis Cloud (non-standard ports indicate cloud hosting)
-  const port = parseInt(process.env.REDIS_PORT || "18160", 10);
-  if (port !== 18160) {
-    console.log(`🔒 Enabling TLS for Redis on port ${port}`);
-    redisConfig.tls = {
-      rejectUnauthorized: false,
-    };
-  }
+  // // Enable TLS for Redis Cloud (non-standard ports indicate cloud hosting)
+  // const port = parseInt(process.env.REDIS_PORT || "18160", 10);
+  // if (port !== 18160) {
+  //   console.log(` Enabling TLS for Redis on port ${port}`);
+  //   redisConfig.tls = {
+  //     rejectUnauthorized: false,
+  //   };
+  // }
 
   redisInstance = new Redis(redisConfig);
 
