@@ -11,8 +11,19 @@ router.post("/signup", signupUser);
 router.post("/login", loginUser);
 
 // *--------- GOOGLE OAUTH ROUTES ---------* //
+const ensureGoogleOAuthConfigured = (req, res, next) => {
+  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    return res.status(503).json({
+      success: false,
+      message: "Google OAuth is not configured on this server",
+    });
+  }
+  next();
+};
+
 router.get(
   "/google",
+  ensureGoogleOAuthConfigured,
   passport.authenticate("google", {
     scope: ["profile", "email"],
   })
@@ -20,6 +31,7 @@ router.get(
 
 router.get(
   "/google/callback",
+  ensureGoogleOAuthConfigured,
   passport.authenticate("google", { session: false }),
   googleCallback
 );
