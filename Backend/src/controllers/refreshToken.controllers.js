@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import User from "../models/user.models.js";
 import { generateAccessToken, verifyRefreshToken } from "../utils/jwt.utils.js";
 
 export const refreshAccessToken = async (req, res) => {
@@ -15,7 +15,7 @@ export const refreshAccessToken = async (req, res) => {
     // 2. Check if token exists in database
     const user = await User.findOne({
       _id: decoded.userId,
-      "refreshTokens.token": refreshToken,
+      "refreshToken.token": refreshToken,
     });
 
     if (!user) {

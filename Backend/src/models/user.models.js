@@ -1,11 +1,13 @@
 import mongoose, { Schema } from "mongoose";
+import bcrypt from "bcrypt";
 
 const userSchema = new Schema(
   {
     googleId: {
       type: String,
-      required: true,
+      required: false,
       unique: true,
+      sparse: true,
     },
     fullName: {
       type: String,
@@ -19,6 +21,11 @@ const userSchema = new Schema(
       unique: true,
       trim: true,
       lowercase: true,
+    },
+    password: {
+      type: String,
+      required: false,
+      select: false,
     },
     rating: {
       type: Number,
@@ -82,6 +89,16 @@ const userSchema = new Schema(
   },
   { timestamps: true },
 );
+
+userSchema.pre("save", async function () {
+  if (!this.isModified("password") || !this.password) return;
+  this.password = await bcrypt.hash(this.password, 10);
+});
+
+userSchema.methods.isPasswordCorrect = async function (password) {
+  if (!this.password) return false;
+  return await bcrypt.compare(password, this.password);
+};
 
 const User = mongoose.model("User", userSchema);
 export default User;

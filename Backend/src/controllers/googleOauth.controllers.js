@@ -1,9 +1,6 @@
 import User from "../models/user.models.js";
 import { v2 as cloudinary } from "cloudinary";
-import {
-  generateAccessToken,
-  generateRefreshToken,
-} from "../utils/jwt.utils.js";
+import { issueAuthTokens } from "../utils/jwt.utils.js";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -16,11 +13,21 @@ export const googleCallback = async (req, res) => {
     const profile = req.user; // the thing that google returns as user info
 
     const googleId = profile.id;
-    const email = profile.emails[0].value;
+    const email = profile.emails[0].value.trim().toLowerCase();
     const fullName = profile.displayName;
     const avatar = profile.photos?.[0]?.value;
 
-    let user = await User.findOne({ googleId });
+    let user = await User.findOne({
+      $or: [{ googleId }, { email }],
+    });
+
+    if (user && !user.googleId) {
+      user.googleId = googleId;
+      if (!user.avatarUrl && avatar) {
+        user.avatarUrl = avatar;
+      }
+      await user.save();
+    }
 
     if (!user) {
       let avatarUrl = avatar; // Default to original Google URL
@@ -50,21 +57,8 @@ export const googleCallback = async (req, res) => {
       });
     }
 
-    //  INTERNAL USER ID
-    const userId = user._id;
-
-    //  ACCESS TOKEN
-    const accessToken = generateAccessToken(userId);
-
-    //  REFRESH TOKEN
-    const refreshToken = generateRefreshToken(userId);
-
-    //  SEND REFRESH TOKEN AS COOKIE
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: false, // true in production
-      sameSite: "strict",
-    });
+    // Issue access + refresh JWTs, persist refresh token, and set httpOnly cookie
+    const { accessToken } = await issueAuthTokens(user, res);
 
     //  REDIRECT TO FRONTEND
     res.redirect(

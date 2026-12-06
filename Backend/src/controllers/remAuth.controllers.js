@@ -1,9 +1,24 @@
-export const logoutUser = (req, res) => {
-  res.clearCookie("refreshToken", {
-    httpOnly: true,
-    sameSite: "strict",
-    secure: false, // true in prod
-  });
+import User from "../models/user.models.js";
+import {
+  REFRESH_COOKIE_OPTIONS,
+  verifyRefreshToken,
+} from "../utils/jwt.utils.js";
 
-  res.json({ message: "Logged out" });
+export const logoutUser = async (req, res) => {
+  const refreshToken = req.cookies?.refreshToken;
+
+  if (refreshToken) {
+    try {
+      const decoded = verifyRefreshToken(refreshToken);
+      await User.findByIdAndUpdate(decoded.userId, {
+        $unset: { refreshToken: 1 },
+      });
+    } catch {
+      // Ignore expired/invalid refresh token during logout; still clear cookie
+    }
+  }
+
+  res.clearCookie("refreshToken", REFRESH_COOKIE_OPTIONS);
+
+  res.json({ success: true, message: "Logged out" });
 };

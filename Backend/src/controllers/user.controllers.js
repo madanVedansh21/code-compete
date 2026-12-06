@@ -76,7 +76,9 @@ export const getUserObject = async (req, res) => {
   // the verifyJwt middleware will provide the user id in req.userId
   try {
     const userId = req.userId;
-    const user = await User.findById(userId).select("-googleId");
+    const user = await User.findById(userId).select(
+      "-googleId -password -refreshToken",
+    );
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -96,7 +98,7 @@ export const getFriendList = async (req, res) => {
     const userId = req.userId;
 
     const user = await User.findById(userId)
-      .populate("friends", "-googleId")
+      .populate("friends", "-googleId -password -refreshToken")
       .select("friends");
 
     if (!user) {
