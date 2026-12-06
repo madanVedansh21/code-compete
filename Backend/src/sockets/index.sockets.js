@@ -5,9 +5,18 @@ import { matchmakingHandlers, submitHandlers } from "./matchmaking.sockets.js";
 import { setPresence, removePresence } from "../redis/presence.redis.js";
 
 export function setupSockets(server) {
+  const allowedOrigins = (
+    process.env.CORS_ORIGIN ||
+    process.env.FRONTEND_URL ||
+    "http://localhost:5173,http://localhost:5174"
+  )
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   const io = new Server(server, {
     cors: {
-      origin: process.env.FRONTEND_URL || "http://localhost:5174", // Updated to match frontend port
+      origin: allowedOrigins,
       credentials: true, // allow cookies
     },
   });
