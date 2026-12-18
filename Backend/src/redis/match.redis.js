@@ -44,6 +44,11 @@ export async function getMatch(matchId) {
   return data ? JSON.parse(data) : null;
 }
 
+export async function getActiveMatch(userId) {
+  const matchId = await redis.get(`active-duel:${userId}`);
+  return matchId ? getMatch(matchId) : null;
+}
+
 export async function deleteMatch({ matchId, p1, p2 }) {
   await redis.eval(
     DELETE_DUEL, 3, `match:${matchId}`, `active-duel:${p1}`, `active-duel:${p2}`, matchId,

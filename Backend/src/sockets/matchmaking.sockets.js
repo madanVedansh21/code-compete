@@ -4,21 +4,25 @@ import {
   removeFromQueue,
 } from "../redis/queue.redis.js";
 import { setPresence } from "../redis/presence.redis.js";
-import { createMatch, getMatch, deleteMatch } from "../redis/match.redis.js";
+import { createMatch, getActiveMatch, getMatch, deleteMatch } from "../redis/match.redis.js";
 import { checkRateLimit } from "../redis/ratelimit.redis.js"; // still left to implement
 import { runTestCases } from "../piston/apiWrapper.piston.js";
 import { completeMatch } from "../controllers/match.controllers.js";
 import { registerFriendDuels } from "./friend-duels.sockets.js";
 import questionsArray from "../data/questions.json" with { type: "json" };
 
+function arenaData(duel) {
+  return {
+    ...duel,
+    questionData: questionsArray.find((question) => question.id === duel.problemId),
+  };
+}
+
 async function startDuel(io, p1, p2) {
   const duel = await createMatch(p1, p2);
   if (!duel) return false;
 
-  io.to([`user:${p1}`, `user:${p2}`]).emit("match:start", {
-    ...duel,
-    questionData: questionsArray.find((question) => question.id === duel.problemId),
-  });
+  io.to([`user:${p1}`, `user:${p2}`]).emit("match:start", arenaData(duel));
   return true;
 }
 
@@ -28,6 +32,10 @@ export function matchmakingHandlers(io, socket) {
   socket.on("queue:join", async () => {
     try {
       await setPresence(userId);
+      const activeDuel = await getActiveMatch(userId);
+      if (activeDuel) {
+        return socket.emit("match:start", arenaData(activeDuel));
+      }
       if (!(await joinQueue(userId))) {
         return socket.emit("queue:error", { message: "You already have an active duel." });
       }
