@@ -16,6 +16,14 @@ export const getUserRatings = async (req, res) => {
       date: 1,
     });
 
+    if (!ratings.length) {
+      const user = await User.findById(userId).select("rating").lean();
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      ratings.push({ date: new Date(), rating: user.rating });
+    }
+
     return res.status(200).json({
       success: true,
       data: ratings,

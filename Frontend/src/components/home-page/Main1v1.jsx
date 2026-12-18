@@ -83,7 +83,10 @@ const Main1v1 = () => {
       import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
     const connection = io(apiBaseUrl, {
       withCredentials: true,
-      auth: (callback) => callback({ token: localStorage.getItem("token") }),
+      auth: (callback) => callback({
+        token: localStorage.getItem("token"),
+        dashboard: true,
+      }),
       transports: ["websocket", "polling"],
     });
 

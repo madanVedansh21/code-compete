@@ -7,14 +7,19 @@ const INVITE_TTL_SECONDS = 60;
 
 export function registerFriendDuels(io, socket, startDuel) {
   const { userId } = socket;
+  if (!socket.rooms.has(`dashboard:${userId}`)) return;
+
   const reply = (message) => socket.emit("duel:invite:status", { message });
 
   socket.on("duel:invite", async (friendId) => {
     if (!mongoose.isObjectIdOrHexString(friendId) || friendId === userId) return;
     try {
+      const allowed = await redis.set(`duel-invite-cooldown:${userId}`, "1", "EX", 5, "NX");
+      if (!allowed) return reply("Wait a few seconds before sending another challenge.");
+
       const sender = await User.findOne({ _id: userId, friends: friendId })
         .select("fullName").lean();
-      if (!sender || !io.sockets.adapter.rooms.has(`user:${friendId}`)) {
+      if (!sender || !io.sockets.adapter.rooms.has(`dashboard:${friendId}`)) {
         return reply("Your friend must be on the dashboard to receive a challenge.");
       }
 
@@ -22,7 +27,7 @@ export function registerFriendDuels(io, socket, startDuel) {
       await redis.set(
         `duel-invite:${friendId}:${inviteId}`, userId, "EX", INVITE_TTL_SECONDS,
       );
-      io.to(`user:${friendId}`).emit("duel:invite:received", {
+      io.to(`dashboard:${friendId}`).emit("duel:invite:received", {
         inviteId,
         name: sender.fullName,
       });
@@ -40,13 +45,13 @@ export function registerFriendDuels(io, socket, startDuel) {
     try {
       const senderId = await redis.getdel(`duel-invite:${userId}:${inviteId}`);
       if (!senderId) return reply("This challenge has expired.");
-      const senderRoom = io.to(`user:${senderId}`);
+      const senderRoom = io.to(`dashboard:${senderId}`);
       if (!accept) {
         senderRoom.emit("duel:invite:status", { message: "Challenge declined." });
         return;
       }
       const areFriends = await User.exists({ _id: userId, friends: senderId });
-      if (!areFriends || !io.sockets.adapter.rooms.has(`user:${senderId}`)) {
+      if (!areFriends || !io.sockets.adapter.rooms.has(`dashboard:${senderId}`)) {
         return reply("This challenge is no longer available.");
       }
       if (!(await startDuel(io, senderId, userId))) {

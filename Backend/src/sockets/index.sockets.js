@@ -43,6 +43,9 @@ export function setupSockets(server) {
 
       // 4. Add user to personal room
       socket.join(`user:${socket.userId}`);
+      if (socket.handshake.auth.dashboard === true) {
+        socket.join(`dashboard:${socket.userId}`);
+      }
       console.log(` User ${socket.userId} joined personal room`);
 
       // 5. Set presence asynchronously (don't block connection)

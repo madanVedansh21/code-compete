@@ -165,7 +165,12 @@ export default function CodingArena() {
       setError(data.message);
     });
 
+    socketConnection.on("match:forfeit:error", ({ message }) => {
+      setError(message);
+    });
+
     socketConnection.on("match:ended", (data) => {
+      if (data.matchId !== matchData?.matchId) return;
       console.log("[CodingArena] Received match:ended event");
       console.log(
         "[CodingArena] Match ended data:",
@@ -238,14 +243,7 @@ export default function CodingArena() {
   const confirmForfeit = () => {
     if (!socket || !matchData) return;
 
-    console.log("[CodingArena] Emitting match:forfeit");
-    console.log("[CodingArena] Match ID:", matchData.matchId);
-    console.log("[CodingArena] User ID:", user?._id);
-
-    socket.emit("match:forfeit", {
-      matchId: matchData.matchId,
-      userId: user?._id,
-    });
+    socket.emit("match:forfeit", { matchId: matchData.matchId });
 
     setShowForfeitModal(false);
   };
