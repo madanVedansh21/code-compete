@@ -2,9 +2,11 @@ import { redis } from "../config/redis.config.js";
 
 const QUEUE_KEY = "matchmaking:queue";
 const JOIN_QUEUE = `
+  if redis.call("EXISTS", "active-duel:" .. ARGV[1]) == 1 then return 0 end
   if not redis.call("LPOS", KEYS[1], ARGV[1]) then
     redis.call("LPUSH", KEYS[1], ARGV[1])
   end
+  return 1
 `;
 
 const POP_PLAYERS = `
@@ -12,7 +14,8 @@ const POP_PLAYERS = `
   while #players < 2 do
     local player = redis.call("RPOP", KEYS[1])
     if not player then break end
-    if player ~= players[1] and redis.call("EXISTS", "presence:" .. player) == 1 then
+    if player ~= players[1] and redis.call("EXISTS", "presence:" .. player) == 1
+        and redis.call("EXISTS", "active-duel:" .. player) == 0 then
       table.insert(players, player)
     end
   end
@@ -24,7 +27,7 @@ const POP_PLAYERS = `
 `;
 
 export async function joinQueue(userId) {
-  await redis.eval(JOIN_QUEUE, 1, QUEUE_KEY, userId);
+  return redis.eval(JOIN_QUEUE, 1, QUEUE_KEY, userId);
 }
 
 export async function removeFromQueue(userId) {

@@ -8,67 +8,42 @@ import { createMatch, getMatch, deleteMatch } from "../redis/match.redis.js";
 import { checkRateLimit } from "../redis/ratelimit.redis.js"; // still left to implement
 import { runTestCases } from "../piston/apiWrapper.piston.js";
 import { completeMatch } from "../controllers/match.controllers.js";
+import { registerFriendDuels } from "./friend-duels.sockets.js";
 import questionsArray from "../data/questions.json" with { type: "json" };
 
+async function startDuel(io, p1, p2) {
+  const duel = await createMatch(p1, p2);
+  if (!duel) return false;
+
+  io.to([`user:${p1}`, `user:${p2}`]).emit("match:start", {
+    ...duel,
+    questionData: questionsArray.find((question) => question.id === duel.problemId),
+  });
+  return true;
+}
+
 export function matchmakingHandlers(io, socket) {
-  const userId = socket.userId;
+  const { userId } = socket;
 
-  console.log(` Setting up matchmaking handlers for user ${userId}`);
-
-  // USER CLICKS "FIND DUEL"
   socket.on("queue:join", async () => {
     try {
-      // console.log(`is it joinign 2 debugg hojaa `);
-      console.log(` User ${userId} joined matchmaking queue`);
-
-      // 1. Add user to queue
       await setPresence(userId);
-      await joinQueue(userId);
-      console.log(` User ${userId} added to queue`);
-
-      // 2. Try to pop two players
-      console.log(` Attempting to pop two players from queue...`);
-      const players = await popTwoPlayers();
-      console.log(` popTwoPlayers result:`, players);
-      if (!players) {
-        console.log(` Not enough players yet, waiting for more...`);
-        return; // Not enough players yet
+      if (!(await joinQueue(userId))) {
+        return socket.emit("queue:error", { message: "You already have an active duel." });
       }
-      console.log(` Players popped from queue: ${players.join(", ")}`);
-      const [p1, p2] = players;
-
-      // 4. CREATE MATCH
-      const matchData = await createMatch(p1, p2);
-
-      // console.log(
-      //   ` MATCH CREATED → ${p1} vs ${p2} → matchId: ${matchData.matchId}`,
-      // );
-
-      // 5. Both players join shared match room
-      // (we attach every open socket belonging to each user)
-      io.sockets.sockets.forEach((s) => {
-        if (s.userId === p1 || s.userId === p2) {
-          s.join(`match:${matchData.matchId}`);
-        }
-      });
-
-      const questionData = questionsArray[1]; // hardcoded for now for index 1 ie question id 2
-      matchData.questionData = questionData;
-
-      // 6. SEND MATCH START EVENT TO BOTH PLAYERS
-      io.to(`user:${p1}`).emit("match:start", matchData);
-      io.to(`user:${p2}`).emit("match:start", matchData);
+      const players = await popTwoPlayers();
+      if (players && !(await startDuel(io, ...players))) {
+        io.to(players.map((id) => `user:${id}`)).emit("queue:error", {
+          message: "A player is already in a duel. Please search again.",
+        });
+      }
     } catch (error) {
-      console.error(" Error in queue:join handler:", error);
-      socket.emit("queue:error", {
-        message: error.message || "Failed to join matchmaking queue",
-      });
+      console.error("Could not start matchmaking:", error);
+      socket.emit("queue:error", { message: "Failed to join matchmaking." });
     }
   });
 
-  // USER CLICKS "CANCEL"
   socket.on("queue:leave", async () => {
-    console.log(` User ${userId} left queue`);
     try {
       await removeFromQueue(userId);
     } catch (error) {
@@ -84,6 +59,8 @@ export function matchmakingHandlers(io, socket) {
       console.error("Could not clear disconnected player from queue:", error);
     }
   });
+
+  registerFriendDuels(io, socket, startDuel);
 }
 
 async function findPlayerDuel(matchId, userId) {
@@ -104,7 +81,7 @@ async function endDuel(io, duel, winner, reason, forfeited) {
     forfeited,
   });
 
-  await deleteMatch(duel.matchId).catch((error) => {
+  await deleteMatch(duel).catch((error) => {
     console.error("Could not remove completed duel from Redis:", error);
   });
   return true;

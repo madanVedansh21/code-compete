@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Users, Clock, Zap, Trophy } from "lucide-react";
 import { io } from "socket.io-client";
+import DuelFriend from "./duel-Friend.jsx";
 import LoadingAnimation from "../duel-related/LoadingAnimation.jsx";
 
 const Main1v1 = () => {
@@ -12,7 +13,7 @@ const Main1v1 = () => {
   const [socket, setSocket] = useState(null);
   const [searchTime, setSearchTime] = useState(0);
   const [error, setError] = useState(null);
-  const [isConnecting, setIsConnecting] = useState(false);
+  const [connected, setConnected] = useState(false);
   const [matchFound, setMatchFound] = useState(null);
   const [showLoadingAnimation, setShowLoadingAnimation] = useState(false);
   const [dailyWins, setDailyWins] = useState(0);
@@ -77,68 +78,40 @@ const Main1v1 = () => {
     fetchStats();
   }, [user]);
 
-  // Connect to Socket.IO server
-  const connectWebSocket = () => {
-    if (socket?.connected) return socket; // Already connected
-    if (isConnecting) return null; // Connection in progress
-
-    setIsConnecting(true);
+  useEffect(() => {
     const apiBaseUrl =
       import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
-
-    // Connect to Socket.IO server with credentials
-    const socketConnection = io(apiBaseUrl, {
+    const connection = io(apiBaseUrl, {
       withCredentials: true,
       auth: (callback) => callback({ token: localStorage.getItem("token") }),
       transports: ["websocket", "polling"],
     });
 
-    socketConnection.on("connect", () => {
-      console.log("Socket.IO connected for matchmaking");
+    connection.on("connect", () => {
+      setConnected(true);
       setError(null);
-      setIsConnecting(false);
     });
-
-    socketConnection.on("match:start", (data) => {
-      console.log(" MATCH FOUND!", data);
+    connection.on("match:start", (data) => {
       setIsSearching(false);
       setError(null);
       setMatchFound(data);
       setShowLoadingAnimation(true);
     });
-
-    socketConnection.on("queue:error", (data) => {
-      console.error("Queue error:", data.message);
-      setError(data.message);
+    connection.on("queue:error", ({ message }) => {
+      setError(message);
+      setIsSearching(false);
+    });
+    connection.on("connect_error", () => {
+      setError("Could not connect to matchmaking.");
+    });
+    connection.on("disconnect", () => {
+      setConnected(false);
       setIsSearching(false);
     });
 
-    socketConnection.on("connect_error", (error) => {
-      console.error("Socket.IO connection error:", error);
-      setError("Failed to connect to matchmaking server");
-      setIsSearching(false);
-      setIsConnecting(false);
-    });
-
-    socketConnection.on("disconnect", () => {
-      console.log("Socket.IO disconnected");
-      setSocket(null);
-      setIsConnecting(false);
-    });
-
-    setSocket(socketConnection);
-    return socketConnection;
-  };
-
-  // Cleanup Socket.IO on unmount
-  useEffect(() => {
-    return () => {
-      if (socket) {
-        socket.disconnect();
-        setSocket(null);
-      }
-    };
-  }, [socket]);
+    setSocket(connection);
+    return () => { connection.disconnect(); };
+  }, []);
 
   useEffect(() => {
     if (!socket || !isSearching) return;
@@ -165,41 +138,10 @@ const Main1v1 = () => {
   }, [isSearching]);
 
   const handleFindMatch = () => {
-    setError(null); // Clear any previous errors
+    if (!socket?.connected || isSearching) return;
+    setError(null);
     setSearchTime(0);
-
-    // Connect to Socket.IO if not already connected
-    if (!socket || !socket.connected) {
-      const socketConnection = connectWebSocket();
-
-      if (!socketConnection) {
-        setError("Connection in progress, please wait...");
-        return;
-      }
-
-      // Set up a timeout to catch connection failures
-      const connectTimeout = setTimeout(() => {
-        if (!socketConnection.connected) {
-          console.error("Failed to establish Socket.IO connection");
-          setError("Failed to connect to matchmaking server");
-          socketConnection.disconnect();
-        }
-      }, 5000); // 5 second timeout
-
-      // Wait for connection, then join queue
-      socketConnection.once("connect", () => {
-        clearTimeout(connectTimeout);
-        console.log("Emitting queue:join event after connection");
-        setIsSearching(true);
-        socketConnection.emit("queue:join");
-      });
-
-      return;
-    }
-
     setIsSearching(true);
-    // Send queue:join event
-    console.log("Emitting queue:join event to backend");
     socket.emit("queue:join");
   };
 
@@ -283,6 +225,7 @@ const Main1v1 = () => {
           <div className="flex flex-col items-center gap-6">
             <button
               onClick={handleFindMatch}
+              disabled={!connected || isSearching}
               className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 px-8 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md active:transform active:scale-[0.99] border hover:border-emerald-400 border-transparent"
             >
               <div className="flex items-center justify-center gap-3">
@@ -299,11 +242,9 @@ const Main1v1 = () => {
                   ? `Searching for ${formatTime(searchTime)}...`
                   : "Click to join the matchmaking queue"}
               </p>
-              <p className="text-slate-500 text-xs">
-                {isSearching
-                  ? "Finding the perfect match for you"
-                  : "You'll be matched with a player of similar rating"}
-              </p>
+
+
+              <DuelFriend socket={socket} connected={connected} />
 
               {/* Error Message */}
               {error && (

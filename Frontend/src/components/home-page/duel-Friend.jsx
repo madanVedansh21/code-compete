@@ -1,124 +1,88 @@
-import React, { useState, useEffect } from "react";
-import { useAuth } from "../../context/AuthContext";
-import { Swords, User, Trophy } from "lucide-react";
+import { useEffect, useState } from "react";
 
-export default function DuelFriend() {
-  const { user } = useAuth();
-  const [friendData, setFriendData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const friends = user?.friends || [];
+export default function DuelFriend({ socket, connected }) {
+  const [friends, setFriends] = useState([]);
+  const [friendId, setFriendId] = useState("");
+  const [invite, setInvite] = useState(null);
+  const [status, setStatus] = useState("");
 
   useEffect(() => {
-    const fetchRandomFriend = async () => {
-      if (friends.length === 0) {
-        setLoading(false);
-        return;
-      }
+    const controller = new AbortController();
+    const apiBaseUrl =
+      import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
 
+    async function loadFriends() {
       try {
-        const randomFriendId =
-          friends[Math.floor(Math.random() * friends.length)];
-        const res = await fetch(`/api/user/getuser/${randomFriendId}`, {
-          headers: {
-            Authorization: `Bearer ${user?.token}`,
-          },
+        const response = await fetch(`${apiBaseUrl}/api/user/friendlist`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+          signal: controller.signal,
         });
-        const data = await res.json();
-        if (data.success) {
-          setFriendData(data.data);
-        }
+        if (!response.ok) throw new Error("Could not load friends.");
+        const data = await response.json();
+        setFriends(data.data);
       } catch (error) {
-        console.error("Failed to fetch friend data:", error);
-      } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setStatus(error.message);
       }
+    }
+
+    loadFriends();
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!socket) return;
+    const receiveStatus = ({ message }) => setStatus(message);
+    socket.on("duel:invite:received", setInvite);
+    socket.on("duel:invite:status", receiveStatus);
+    return () => {
+      socket.off("duel:invite:received", setInvite);
+      socket.off("duel:invite:status", receiveStatus);
     };
+  }, [socket]);
 
-    fetchRandomFriend();
-  }, [user, friends.length]);
-
-  const handleDuel = () => {
-    // Navigate to duel page or initiate duel with this friend
-    console.log("Initiating duel with:", friendData);
-    // You can add the duel logic here
-  };
+  function respond(accept) {
+    socket.emit("duel:invite:respond", { inviteId: invite.inviteId, accept });
+    setInvite(null);
+  }
 
   return (
-    <div className="bg-[#2a2a2e] rounded-xl border border-slate-700/50 p-6 backdrop-blur-sm min-h-75 flex flex-col">
-      {/* Header */}
-      <div className="flex items-center gap-2 mb-4">
-        <Swords className="w-5 h-5 text-emerald-500" strokeWidth={2} />
-        <h2 className="pixel-font text-lg text-white font-semibold">
-          Challenge a Friend
-        </h2>
+    <div className="space-y-3 border-t border-slate-800 pt-4 text-left text-sm">
+      <label htmlFor="duel-friend" className="block text-slate-300">
+        Challenge a friend
+      </label>
+      <div className="flex gap-2">
+        <select
+          id="duel-friend"
+          value={friendId}
+          onChange={(event) => setFriendId(event.target.value)}
+          className="min-w-0 flex-1 rounded border border-slate-700 bg-slate-900 p-2 text-white"
+        >
+          <option value="">Select a friend</option>
+          {friends.map((friend) => (
+            <option key={friend._id} value={friend._id}>{friend.fullName}</option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={!connected || !friendId}
+          onClick={() => socket.emit("duel:invite", friendId)}
+          className="rounded bg-slate-700 px-3 text-white disabled:opacity-50"
+        >
+          Invite
+        </button>
       </div>
-
-      {/* Content */}
-      <div className="flex-1 flex flex-col">
-        {loading ? (
-          <div className="flex items-center justify-center flex-1">
-            <div className="inline-block w-6 h-6 border-2 border-slate-600 border-t-emerald-500 rounded-full animate-spin"></div>
-          </div>
-        ) : friendData ? (
-          <div className="space-y-4 flex-1 flex flex-col justify-between">
-            {/* Friend Card */}
-            <div className="bg-slate-700/30 border border-slate-700/50 rounded-lg p-4">
-              <div className="flex items-center gap-4">
-                {/* Avatar */}
-                <div className="w-16 h-16 rounded-full bg-slate-600 flex items-center justify-center shrink-0 ring-2 ring-slate-700">
-                  {friendData.avatarUrl ? (
-                    <img
-                      src={friendData.avatarUrl}
-                      alt={friendData.fullName}
-                      className="w-full h-full rounded-full object-cover"
-                    />
-                  ) : (
-                    <User className="w-8 h-8 text-slate-400" strokeWidth={2} />
-                  )}
-                </div>
-
-                {/* Friend Info */}
-                <div className="flex-1 min-w-0">
-                  <p className="pixel-font text-sm text-slate-200 truncate font-semibold">
-                    {friendData.fullName}
-                  </p>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <Trophy
-                      className="w-3.5 h-3.5 text-emerald-500"
-                      strokeWidth={2}
-                    />
-                    <p className="pixel-font text-xs text-emerald-500">
-                      Rating: {friendData.rating || "N/A"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Duel Button */}
-            <button
-              onClick={handleDuel}
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 border border-emerald-500/50 rounded-lg pixel-font text-xs text-white font-semibold transition-all transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2"
-            >
-              <Swords className="w-4 h-4" strokeWidth={2} />
-              Challenge to Duel
-            </button>
-          </div>
-        ) : (
-          <div className="text-center flex-1 flex flex-col items-center justify-center">
-            <User
-              className="w-12 h-12 text-slate-600 mx-auto mb-3"
-              strokeWidth={1.5}
-            />
-            <p className="pixel-font text-xs text-slate-400">
-              No friends available
-            </p>
-            <p className="pixel-font text-[10px] text-slate-500 mt-1">
-              Add friends to challenge them to duels
-            </p>
-          </div>
-        )}
-      </div>
+      {invite && (
+        <div className="flex flex-wrap items-center gap-2 text-white">
+          <p>{invite.name} challenged you to a duel.</p>
+          <button disabled={!connected} onClick={() => respond(true)} className="text-emerald-400">
+            Accept
+          </button>
+          <button disabled={!connected} onClick={() => respond(false)} className="text-slate-400">
+            Decline
+          </button>
+        </div>
+      )}
+      {status && <p role="status" className="text-slate-400">{status}</p>}
     </div>
   );
 }

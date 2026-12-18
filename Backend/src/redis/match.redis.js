@@ -1,26 +1,42 @@
+import { randomUUID } from "node:crypto";
 import { redis } from "../config/redis.config.js";
-import { randomUUID } from "crypto";
+
+const DUEL_TTL_SECONDS = 7200;
+const CREATE_DUEL = `
+  if redis.call("EXISTS", KEYS[2], KEYS[3]) > 0 then return 0 end
+  redis.call("SET", KEYS[1], ARGV[1], "EX", ARGV[3])
+  redis.call("SET", KEYS[2], ARGV[2], "EX", ARGV[3])
+  redis.call("SET", KEYS[3], ARGV[2], "EX", ARGV[3])
+  return 1
+`;
+
+const DELETE_DUEL = `
+  redis.call("DEL", KEYS[1])
+  for i = 2, #KEYS do
+    if redis.call("GET", KEYS[i]) == ARGV[1] then
+      redis.call("DEL", KEYS[i])
+    end
+  end
+`;
 
 export async function createMatch(p1, p2) {
-  const matchId = randomUUID(); // unique match id
-
-  const matchKey = `match:${matchId}`;
-
-  // Create match state
-  const matchData = {
+  if (p1 === p2) return null;
+  const matchId = randomUUID();
+  const duel = {
     matchId,
     p1,
     p2,
     status: "pending",
     startedAt: Date.now(),
-    problemId: 2, // for testing purposes taking hardcoded value
-    problemTitle: "Add Two Numbers", // will be assigned later
+    problemId: 2,
+    problemTitle: "Add Two Numbers",
   };
 
-  // Save to Redis as JSON
-  await redis.set(matchKey, JSON.stringify(matchData));
-
-  return matchData;
+  const created = await redis.eval(
+    CREATE_DUEL, 3, `match:${matchId}`, `active-duel:${p1}`, `active-duel:${p2}`,
+    JSON.stringify(duel), matchId, DUEL_TTL_SECONDS,
+  );
+  return created ? duel : null;
 }
 
 export async function getMatch(matchId) {
@@ -28,17 +44,8 @@ export async function getMatch(matchId) {
   return data ? JSON.parse(data) : null;
 }
 
-export async function updateMatch(matchId, updates) {
-  const matchKey = `match:${matchId}`;
-  const current = await getMatch(matchId);
-
-  const updated = { ...current, ...updates }; // this merges the existing data with the updates object provided by the caller
-
-  await redis.set(matchKey, JSON.stringify(updated));
-
-  return updated;
-}
-
-export async function deleteMatch(matchId) {
-  await redis.del(`match:${matchId}`);
+export async function deleteMatch({ matchId, p1, p2 }) {
+  await redis.eval(
+    DELETE_DUEL, 3, `match:${matchId}`, `active-duel:${p1}`, `active-duel:${p2}`, matchId,
+  );
 }
