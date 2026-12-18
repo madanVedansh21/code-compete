@@ -80,91 +80,52 @@ export async function executeCode(language, version, code, stdin = "") {
     throw new Error(`OnlineCompiler.io returned HTTP ${response.status}`);
   }
 
-  return response.json();
+  const result = await response.json();
+  const run = result?.run;
+  if (!run || typeof run.stdout !== "string" || run.status === "XX") {
+    throw new Error("OnlineCompiler.io did not return a usable execution result");
+  }
+
+  return result;
 }
 
 export async function runTestCases(userCode, language = "cpp", version = "*") {
-  try {
-    // Hardcoded for Add Two Numbers (questionId: 2)
-    const questionId = 2;
-
-    // Get test cases for the question
-    const questionData = testCasesArray.find(
-      (q) => q.questionId === questionId,
-    );
-
-    if (
-      !questionData ||
-      !questionData.testCases ||
-      questionData.testCases.length === 0
-    ) {
-      throw new Error(`No test cases found for question ${questionId}`);
-    }
-
-    const testCases = questionData.testCases;
-
-    // Combine user code with before and after code
-    const completeCode =
-      beforeUserCode + "\n" + userCode + "\n" + afterUserCode;
-
-    const results = [];
-    let allPassed = true;
-
-    // Run each test case
-    for (let i = 0; i < testCases.length; i++) {
-      const testCase = testCases[i];
-
-      try {
-        // Execute code with test case stdin
-        const executionResult = await executeCode(
-          language,
-          version,
-          completeCode,
-          testCase.stdin,
-        );
-
-        // Get the output and trim whitespace
-        const actualOutput = executionResult.run?.stdout?.trim() || "";
-        const expectedOutput = testCase.expectedOutput.trim();
-
-        // Compare outputs
-        const passed = actualOutput === expectedOutput;
-
-        if (!passed) {
-          allPassed = false;
-        }
-
-        results.push({
-          testCase: i + 1,
-          description: testCase.description,
-          stdin: testCase.stdin,
-          expectedOutput: expectedOutput,
-          actualOutput: actualOutput,
-          passed: passed,
-          error: executionResult.run?.stderr || null,
-        });
-      } catch (error) {
-        allPassed = false;
-        results.push({
-          testCase: i + 1,
-          description: testCase.description,
-          stdin: testCase.stdin,
-          expectedOutput: testCase.expectedOutput,
-          actualOutput: null,
-          passed: false,
-          error: error.message,
-        });
-      }
-    }
-
-    return {
-      allPassed: allPassed,
-      totalTests: testCases.length,
-      passedTests: results.filter((r) => r.passed).length,
-      results: results,
-    };
-  } catch (error) {
-    console.error("Error running test cases:", error);
-    throw error;
+  const questionData = testCasesArray.find((question) => question.questionId === 2);
+  const testCases = questionData?.testCases;
+  if (!testCases?.length) {
+    throw new Error("No test cases found for Add Two Numbers");
   }
+
+  const completeCode = beforeUserCode + "\n" + userCode + "\n" + afterUserCode;
+  const results = [];
+
+  for (const [index, testCase] of testCases.entries()) {
+    const { run } = await executeCode(
+      language,
+      version,
+      completeCode,
+      testCase.stdin,
+    );
+    const actualOutput = run.stdout.trim();
+    const expectedOutput = testCase.expectedOutput.trim();
+    const exitedCleanly = run.code === 0 && !run.signal && !run.status;
+
+    results.push({
+      testCase: index + 1,
+      description: testCase.description,
+      stdin: testCase.stdin,
+      expectedOutput,
+      actualOutput,
+      passed: exitedCleanly && actualOutput === expectedOutput,
+      error: run.stderr || (exitedCleanly ? null : run.message || "Execution failed"),
+    });
+  }
+
+  const passedTests = results.filter((result) => result.passed).length;
+  return {
+    allPassed: passedTests === testCases.length,
+    totalTests: testCases.length,
+    passedTests,
+    results,
+  };
 }

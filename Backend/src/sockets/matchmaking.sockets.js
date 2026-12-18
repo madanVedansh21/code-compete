@@ -6,7 +6,7 @@ import {
 import { isUserPresent } from "../redis/presence.redis.js";
 import { createMatch } from "../redis/match.redis.js";
 import { checkRateLimit } from "../redis/ratelimit.redis.js"; // still left to implement
-import { executeCode, runTestCases } from "../piston/apiWrapper.piston.js";
+import { runTestCases } from "../piston/apiWrapper.piston.js";
 import {
   completeMatch,
   forfeitMatch,
