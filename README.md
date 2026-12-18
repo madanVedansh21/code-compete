@@ -190,7 +190,7 @@ code-compete/
 ### Prerequisites
 
 - Node.js 18+
-- MongoDB database/cluster
+- MongoDB replica set or sharded cluster for match and friendship transactions
 - Redis instance
 - Google OAuth client credentials
 

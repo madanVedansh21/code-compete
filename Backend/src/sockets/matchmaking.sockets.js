@@ -4,21 +4,11 @@ import {
   removeFromQueue,
 } from "../redis/queue.redis.js";
 import { isUserPresent } from "../redis/presence.redis.js";
-import { createMatch } from "../redis/match.redis.js";
+import { createMatch, getMatch, deleteMatch } from "../redis/match.redis.js";
 import { checkRateLimit } from "../redis/ratelimit.redis.js"; // still left to implement
 import { runTestCases } from "../piston/apiWrapper.piston.js";
-import {
-  completeMatch,
-  forfeitMatch,
-} from "../controllers/match.controllers.js";
-import questionsArray from "../data/questions.json" with { type: "json" }; // this with is to tell the node modules that you are importing a json file
-import testCasesArray from "../data/testcases.json" with { type: "json" };
-
-/* for now i am importing directly from the json that i have made but in after testingg make a problem tables/collection and then fetch form there 
-   import {
-   getQuestions,
-   getTestCases,
- } from "../controllers/matchmaking.controllers.js";*/
+import { completeMatch } from "../controllers/match.controllers.js";
+import questionsArray from "../data/questions.json" with { type: "json" };
 
 export function matchmakingHandlers(io, socket) {
   const userId = socket.userId;
@@ -101,204 +91,104 @@ export function matchmakingHandlers(io, socket) {
   });
 }
 
-export function submitHandlers(io, socket) {
-  const userId = socket.userId;
+async function findPlayerDuel(matchId, userId) {
+  if (typeof matchId !== "string" || !matchId) return null;
+  const duel = await getMatch(matchId);
+  return duel && (duel.p1 === userId || duel.p2 === userId) ? duel : null;
+}
 
-  // USER SUBMITS CODE
+async function endDuel(io, duel, winner, reason, forfeited) {
+  const matchResult = await completeMatch(duel, winner);
+  if (!matchResult) return false;
+
+  io.to([`user:${duel.p1}`, `user:${duel.p2}`]).emit("match:ended", {
+    matchId: duel.matchId,
+    winner,
+    matchResult,
+    reason,
+    forfeited,
+  });
+
+  await deleteMatch(duel.matchId).catch((error) => {
+    console.error("Could not remove completed duel from Redis:", error);
+  });
+  return true;
+}
+
+export function submitHandlers(io, socket) {
+  const { userId } = socket;
+
   socket.on("match:submit", async (data) => {
     try {
-      // STEP 1: RATE LIMIT CHECK (4 submissions per 60 seconds)
-      const rateLimitResult = await checkRateLimit(userId, 4, 60);
-
-      if (!rateLimitResult.allowed) {
-        console.log(
-          ` User ${userId} rate limited - wait ${rateLimitResult.resetIn}s`,
-        );
-
+      const { matchId, code, language } = data ?? {};
+      if (typeof code !== "string" || !code.trim() || language !== "cpp") {
         return socket.emit("match:submit:error", {
           success: false,
-          message: `Too many submissions. Please wait ${rateLimitResult.resetIn} seconds.`,
-          resetIn: rateLimitResult.resetIn,
+          message: "Submit a C++ solution to continue.",
         });
       }
 
-      // STEP 2: VALIDATE INPUT
-      const { matchId, code, language } = data;
-      if (!matchId || !code || !language) {
+      const duel = await findPlayerDuel(matchId, userId);
+      if (!duel) {
         return socket.emit("match:submit:error", {
           success: false,
-          message: "Missing required fields (matchId, code, language)",
+          message: "This duel is unavailable.",
         });
       }
 
-      console.log(
-        ` User ${userId} submitted code for match ${matchId} (${rateLimitResult.remaining} attempts remaining)`,
-      );
+      const rateLimit = await checkRateLimit(userId, 4, 60);
+      if (!rateLimit.allowed) {
+        return socket.emit("match:submit:error", {
+          success: false,
+          message: `Too many submissions. Please wait ${rateLimit.resetIn} seconds.`,
+          resetIn: rateLimit.resetIn,
+        });
+      }
 
-      // STEP 3: RUN CODE AGAINST TEST CASES
       const result = await runTestCases(code, language);
-
-      // STEP 4: CHECK IF ALL TEST CASES PASSED
       if (result.allPassed) {
-        console.log(
-          ` User ${userId} PASSED all test cases for match ${matchId}`,
-        );
-
-        socket.emit("match:submit:success", {
-          success: true,
-          allPassed: true,
-          totalTests: result.totalTests,
-          passedTests: result.passedTests,
-          remaining: rateLimitResult.remaining,
-          resetIn: rateLimitResult.resetIn,
-          message: "All test cases passed! ",
-          results: result.results,
-        });
-
-        // MATCH COMPLETED - USER WON
-        // Get match data to find both players
-        const { getMatch } = await import("../redis/match.redis.js");
-        const matchInfo = await getMatch(matchId);
-
-        if (matchInfo) {
-          const player1Id = matchInfo.p1;
-          const player2Id = matchInfo.p2;
-          const winnerId = userId;
-
-          // Complete match and update ratings
-          const matchResult = await completeMatch(
-            player1Id,
-            player2Id,
-            winnerId,
-          );
-
-          console.log(" Match result from completeMatch:", matchResult);
-
-          // Emit match ended to both players
-          const matchEndedData = {
-            matchId,
-            winner: winnerId,
-            matchResult: matchResult,
-            reason: "completed",
-          };
-
-          console.log(" Emitting match:ended to room match:" + matchId);
-          console.log(
-            " Match ended data:",
-            JSON.stringify(matchEndedData, null, 2),
-          );
-
-          // Check which sockets are in the room
-          const room = io.sockets.adapter.rooms.get(`match:${matchId}`);
-          console.log(
-            ` Sockets in room match:${matchId}:`,
-            room ? Array.from(room) : "ROOM NOT FOUND",
-          );
-
-          // Emit to user rooms as well as match room
-          io.to(`user:${player1Id}`).emit("match:ended", matchEndedData);
-          io.to(`user:${player2Id}`).emit("match:ended", matchEndedData);
-          io.to(`match:${matchId}`).emit("match:ended", matchEndedData);
-
-          console.log(` Match ${matchId} completed - Winner: ${winnerId}`);
+        if (!(await endDuel(io, duel, userId, "completed"))) {
+          socket.emit("match:submit:error", {
+            success: false,
+            message: "This duel has already ended.",
+          });
         }
-      } else {
-        console.log(
-          ` User ${userId} FAILED some test cases for match ${matchId}`,
-        );
-
-        socket.emit("match:submit:success", {
-          success: true,
-          allPassed: false,
-          totalTests: result.totalTests,
-          passedTests: result.passedTests,
-          remaining: rateLimitResult.remaining,
-          resetIn: rateLimitResult.resetIn,
-          message: `${result.passedTests}/${result.totalTests} test cases passed`,
-          results: result.results,
-        });
+        return;
       }
+
+      socket.emit("match:submit:success", {
+        success: true,
+        ...result,
+        remaining: rateLimit.remaining,
+        resetIn: rateLimit.resetIn,
+        message: `${result.passedTests}/${result.totalTests} test cases passed`,
+      });
     } catch (error) {
-      console.error(" Error in match:submit handler:", error);
+      console.error("Failed to judge submission:", error);
       socket.emit("match:submit:error", {
         success: false,
-        message: "Internal server error",
+        message: "Could not judge your submission. Please try again.",
       });
     }
   });
 
-  // USER FORFEITS MATCH
   socket.on("match:forfeit", async (data) => {
     try {
-      const { matchId, userId: forfeitedUserId } = data;
-
-      if (!matchId || !forfeitedUserId) {
-        return socket.emit("match:forfeit:error", {
-          success: false,
-          message: "Missing required fields",
-        });
+      const { matchId } = data ?? {};
+      const duel = await findPlayerDuel(matchId, userId);
+      if (duel) {
+        const winner = duel.p1 === userId ? duel.p2 : duel.p1;
+        if (await endDuel(io, duel, winner, "forfeit", userId)) return;
       }
-
-      console.log(` User ${forfeitedUserId} forfeited match ${matchId}`);
-
-      // Get match data
-      const { getMatch } = await import("../redis/match.redis.js");
-      const matchInfo = await getMatch(matchId);
-
-      if (!matchInfo) {
-        return socket.emit("match:forfeit:error", {
-          success: false,
-          message: "Match not found",
-        });
-      }
-
-      const player1Id = matchInfo.p1;
-      const player2Id = matchInfo.p2;
-
-      // Complete match with forfeit
-      const matchResult = await forfeitMatch(
-        player1Id,
-        player2Id,
-        forfeitedUserId,
-      );
-
-      console.log(" Forfeit match result:", matchResult);
-
-      // Emit match ended to both players
-      const matchEndedData = {
-        matchId,
-        winner:
-          matchResult.player1.id.toString() === forfeitedUserId.toString()
-            ? matchResult.player2.id
-            : matchResult.player1.id,
-        forfeited: forfeitedUserId,
-        matchResult: matchResult,
-        reason: "forfeit",
-      };
-
-      console.log(" Emitting match:ended for forfeit to room match:" + matchId);
-      console.log(" Forfeit data:", JSON.stringify(matchEndedData, null, 2));
-
-      // Check which sockets are in the room
-      const room = io.sockets.adapter.rooms.get(`match:${matchId}`);
-      console.log(
-        ` Sockets in room match:${matchId}:`,
-        room ? Array.from(room) : "ROOM NOT FOUND",
-      );
-
-      // Also emit directly to both players as backup
-      io.to(`user:${player1Id}`).emit("match:ended", matchEndedData);
-      io.to(`user:${player2Id}`).emit("match:ended", matchEndedData);
-      io.to(`match:${matchId}`).emit("match:ended", matchEndedData);
-
-      console.log(
-        ` Match ${matchId} ended by forfeit - ${forfeitedUserId} forfeited`,
-      );
-    } catch (error) {
-      console.error(" Error in match:forfeit handler:", error);
       socket.emit("match:forfeit:error", {
         success: false,
-        message: "Failed to forfeit match",
+        message: "This duel is unavailable.",
+      });
+    } catch (error) {
+      console.error("Failed to forfeit duel:", error);
+      socket.emit("match:forfeit:error", {
+        success: false,
+        message: "Could not forfeit this duel. Please try again.",
       });
     }
   });

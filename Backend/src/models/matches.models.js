@@ -2,6 +2,8 @@ import mongoose, { Schema } from "mongoose";
 
 const matchSchema = new Schema(
   {
+    duelId: { type: String, unique: true, sparse: true },
+    problemTitle: { type: String },
     player1: {
       type: Schema.Types.ObjectId,
       ref: "User",
