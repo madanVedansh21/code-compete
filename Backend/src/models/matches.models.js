@@ -3,6 +3,8 @@ import mongoose, { Schema } from "mongoose";
 const matchSchema = new Schema(
   {
     duelId: { type: String, unique: true, sparse: true },
+    problemId: Number,
+    problemRevision: Number,
     problemTitle: { type: String },
     player1: {
       type: Schema.Types.ObjectId,

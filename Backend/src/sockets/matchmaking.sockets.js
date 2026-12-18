@@ -6,23 +6,24 @@ import {
 import { setPresence } from "../redis/presence.redis.js";
 import { createMatch, getActiveMatch, getMatch, deleteMatch } from "../redis/match.redis.js";
 import { checkRateLimit } from "../redis/ratelimit.redis.js"; // still left to implement
-import { runTestCases } from "../piston/apiWrapper.piston.js";
+import { runTestCases } from "../problems/judge.js";
 import { completeMatch } from "../controllers/match.controllers.js";
 import { registerFriendDuels } from "./friend-duels.sockets.js";
-import questionsArray from "../data/questions.json" with { type: "json" };
+import { loadDuelProblem, publicProblem, selectProblem } from "../problems/catalog.js";
 
-function arenaData(duel) {
+function arenaData(duel, problem) {
   return {
     ...duel,
-    questionData: questionsArray.find((question) => question.id === duel.problemId),
+    questionData: publicProblem(problem, duel.allowedLanguages),
   };
 }
 
 async function startDuel(io, p1, p2) {
-  const duel = await createMatch(p1, p2);
+  const problem = await selectProblem();
+  const duel = await createMatch(p1, p2, problem);
   if (!duel) return false;
 
-  io.to([`user:${p1}`, `user:${p2}`]).emit("match:start", arenaData(duel));
+  io.to([`user:${p1}`, `user:${p2}`]).emit("match:start", arenaData(duel, problem));
   return true;
 }
 
@@ -34,16 +35,22 @@ export function matchmakingHandlers(io, socket) {
       await setPresence(userId);
       const activeDuel = await getActiveMatch(userId);
       if (activeDuel) {
-        return socket.emit("match:start", arenaData(activeDuel));
+        const problem = await loadDuelProblem(activeDuel);
+        return socket.emit("match:start", arenaData(activeDuel, problem));
       }
       if (!(await joinQueue(userId))) {
         return socket.emit("queue:error", { message: "You already have an active duel." });
       }
       const players = await popTwoPlayers();
-      if (players && !(await startDuel(io, ...players))) {
-        io.to(players.map((id) => `user:${id}`)).emit("queue:error", {
-          message: "A player is already in a duel. Please search again.",
-        });
+      if (!players) return;
+
+      const playerRooms = players.map((id) => `user:${id}`);
+      try {
+        if (await startDuel(io, ...players)) return;
+        io.to(playerRooms).emit("queue:error", { message: "A player is already in a duel." });
+      } catch (error) {
+        console.error("Could not assign a duel problem:", error);
+        io.to(playerRooms).emit("queue:error", { message: "No duel is available. Please try again." });
       }
     } catch (error) {
       console.error("Could not start matchmaking:", error);
@@ -101,10 +108,10 @@ export function submitHandlers(io, socket) {
   socket.on("match:submit", async (data) => {
     try {
       const { matchId, code, language } = data ?? {};
-      if (typeof code !== "string" || !code.trim() || language !== "cpp") {
+      if (typeof code !== "string" || !code.trim() || typeof language !== "string") {
         return socket.emit("match:submit:error", {
           success: false,
-          message: "Submit a C++ solution to continue.",
+          message: "Submit a solution and select a language.",
         });
       }
 
@@ -113,6 +120,15 @@ export function submitHandlers(io, socket) {
         return socket.emit("match:submit:error", {
           success: false,
           message: "This duel is unavailable.",
+        });
+      }
+
+      const problem = await loadDuelProblem(duel);
+      if (!(duel.allowedLanguages ?? Object.keys(problem.starters)).includes(language)
+          || !Object.hasOwn(problem.starters, language)) {
+        return socket.emit("match:submit:error", {
+          success: false,
+          message: "This duel does not support that language.",
         });
       }
 
@@ -125,7 +141,7 @@ export function submitHandlers(io, socket) {
         });
       }
 
-      const result = await runTestCases(code, language);
+      const result = await runTestCases(problem, problem.cases, code, language);
       if (result.allPassed) {
         if (!(await endDuel(io, duel, userId, "completed"))) {
           socket.emit("match:submit:error", {

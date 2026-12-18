@@ -28,7 +28,7 @@ function calculateEloRating(winnerRating, loserRating) {
 }
 
 export async function completeMatch(duel, winnerId, reason) {
-  const { matchId, p1, p2, problemTitle } = duel;
+  const { matchId, p1, p2, problemId, problemRevision, problemTitle } = duel;
   if (!matchId || p1 === p2 || ![p1, p2, null].includes(winnerId)) {
     throw new Error("Invalid duel result");
   }
@@ -64,6 +64,8 @@ export async function completeMatch(duel, winnerId, reason) {
 
     const match = new Match({
       duelId: matchId,
+      problemId,
+      problemRevision,
       problemTitle,
       player1: p1,
       player2: p2,

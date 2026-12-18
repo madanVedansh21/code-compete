@@ -43,7 +43,7 @@ CodeCompete_ turns coding practice into a competitive head-to-head experience:
 - Test-case based validation
 - Per-submission result feedback
 - Submission rate limiting through Redis
-- Current judging flow is tuned around C++ challenge submissions
+- Each published duel problem declares its supported languages and pins a judge revision for the match
 
 ### Competitive ranking system
 
@@ -239,6 +239,19 @@ GOOGLE_CALLBACK_URL=http://localhost:8000/auth/google/callback
 
 Get an API key from the [OnlineCompiler.io dashboard](https://api.onlinecompiler.io/compilers/api-keys/) and set it in the backend environment. Each duel submission currently makes five execution requests.
 
+### Import the MongoDB problem catalog
+
+Run these commands from `Backend` after setting the MongoDB environment variables.
+
+```bash
+node src/problems/import.js --publish=2
+node src/problems/import.js --apply --publish=2
+```
+
+The first command previews the import. The second imports the fixtures, publishes Add Two Numbers, and leaves the other problems as drafts. Repeating the import preserves existing data and reports conflicts. A revised problem requires a new revision and an explicit update of its active revision.
+
+Set `DUEL_PROBLEM_SOURCE=mongodb` to use the published catalog. The default keeps new duels on the legacy C++ problem during rollout. Set `DUEL_LANGUAGES=cpp,python,javascript,java` after verifying hosted execution for those languages. The default is `cpp`. Language changes apply to new duels.
+
 ### 4. Configure frontend environment
 
 Create `Frontend/.env`:
@@ -334,8 +347,7 @@ Stores rating history points used to render profile rating graphs.
 
 ## Future improvements
 
-- Add more languages beyond the current C++ flow
-- Move problem/testcase storage fully into the database/admin workflow
+- Add an authoring and publication workflow for problem revisions
 - Add timers and stricter contest rules per match
 - Add private friend duels / invites
 - Add more problem categories and difficulty filters

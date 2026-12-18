@@ -19,7 +19,7 @@ const DELETE_DUEL = `
   end
 `;
 
-export async function createMatch(p1, p2) {
+export async function createMatch(p1, p2, problem) {
   if (p1 === p2) return null;
   const matchId = randomUUID();
   const duel = {
@@ -28,8 +28,10 @@ export async function createMatch(p1, p2) {
     p2,
     status: "pending",
     startedAt: Date.now(),
-    problemId: 2,
-    problemTitle: "Add Two Numbers",
+    problemId: problem.legacyId,
+    problemRevision: problem.revision,
+    problemTitle: problem.title,
+    allowedLanguages: Object.keys(problem.starters),
   };
 
   const created = await redis.eval(

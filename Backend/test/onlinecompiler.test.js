@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { runTestCases } from "../src/piston/apiWrapper.piston.js";
+import { runTestCases } from "../src/problems/judge.js";
 import fixtures from "../src/data/testcases.json" with { type: "json" };
 
 const testCases = fixtures.find(({ questionId }) => questionId === 2).testCases;
 const submission = "class Solution {};";
+const problem = { judge: "add-two-numbers", comparator: "tokens", starters: { cpp: "" } };
+const judgeSubmission = () => runTestCases(problem, testCases, submission, "cpp");
 
 function mockExecution(t, respond) {
   t.mock.method(globalThis, "fetch", respond);
@@ -39,7 +41,7 @@ test("sends every fixture to the compatible endpoint and accepts correct output"
     return Response.json({ run: { stdout: fixture.expectedOutput, code: 0 } });
   });
 
-  const result = await runTestCases(submission);
+  const result = await judgeSubmission();
   assert.equal(index, testCases.length);
   assert.equal(result.passedTests, testCases.length);
   assert.equal(result.allPassed, true);
@@ -55,10 +57,12 @@ test("rejects wrong output, compiler errors, crashes, and timeouts", async (t) =
   ];
   mockExecution(t, async () => Response.json({ run: responses.shift() }));
 
-  const result = await runTestCases(submission);
+  const result = await judgeSubmission();
   assert.equal(result.allPassed, false);
   assert.equal(result.passedTests, 1);
-  assert.equal(result.results[1].error, "compiler error");
+  assert.equal(result.results[1].verdict, "execution-error");
+  assert.equal(result.results[3].verdict, "time-limit");
+  assert.deepEqual(Object.keys(result.results[0]), ["testCase", "passed", "verdict"]);
 });
 
 test("propagates provider failures instead of returning failed test cases", async (t) => {
@@ -68,8 +72,8 @@ test("propagates provider failures instead of returning failed test cases", asyn
   ];
   mockExecution(t, async () => responses.shift());
 
-  await assert.rejects(runTestCases(submission), /HTTP 429/);
-  await assert.rejects(runTestCases(submission), /usable execution result/);
+  await assert.rejects(judgeSubmission(), /HTTP 429/);
+  await assert.rejects(judgeSubmission(), /usable execution result/);
 });
 
 test("requires the backend API key before calling the provider", async (t) => {
@@ -77,6 +81,6 @@ test("requires the backend API key before calling the provider", async (t) => {
   mockExecution(t, fetch);
   delete process.env.ONLINECOMPILER_API_KEY;
 
-  await assert.rejects(runTestCases(submission), /ONLINECOMPILER_API_KEY is missing/);
+  await assert.rejects(judgeSubmission(), /ONLINECOMPILER_API_KEY is missing/);
   assert.equal(fetch.mock.callCount(), 0);
 });
