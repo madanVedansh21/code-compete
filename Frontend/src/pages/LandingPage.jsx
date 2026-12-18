@@ -161,7 +161,7 @@ const LandingPage = () => {
                   <div className="grid grid-cols-2 gap-8">
                     <div>
                       <div className="text-slate-500 text-xs mb-1 font-semibold uppercase">Compiler</div>
-                      <div className="text-slate-200 font-bold tracking-wide">GCC 11.2 (C++20)</div>
+                      <div className="text-slate-200 font-bold tracking-wide">OnlineCompiler.io</div>
                     </div>
                     <div>
                       <div className="text-slate-500 text-xs mb-1 font-semibold uppercase">Constraints</div>
@@ -204,7 +204,7 @@ const LandingPage = () => {
               <div className="relative z-10">
                 <h3 className="text-2xl font-bold text-white mb-3">Professional-Grade Editor</h3>
                 <p className="text-slate-400 leading-relaxed max-w-md">
-                  Powered by Monaco. Features intelligent C++ autocompletion, syntax highlighting,
+                  Powered by Monaco. Includes syntax highlighting and editing support for the languages available in each duel,
                   and error detection. Write clean code, faster.
                 </p>
               </div>

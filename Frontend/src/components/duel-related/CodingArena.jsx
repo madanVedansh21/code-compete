@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { io } from "socket.io-client";
@@ -28,7 +28,7 @@ export default function CodingArena() {
   const [matchData, setMatchData] = useState(location.state?.matchData || null);
   const [socket, setSocket] = useState(null);
   const [code, setCode] = useState("");
-  const [language, setLanguage] = useState("cpp");
+  const [selectedLanguage, setSelectedLanguage] = useState("");
   const [output, setOutput] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [testResults, setTestResults] = useState(null);
@@ -90,35 +90,27 @@ export default function CodingArena() {
     }
   }, [matchData]);
 
-  // Initialize code editor with boilerplate
-  useEffect(() => {
-    if (matchData?.questionData) {
-      const questionData = matchData.questionData;
-
-      // For question ID 2 and C++, use boilerplate
-      if (questionData.id === 2 && language === "cpp") {
-        const boilerplate =
-          questionData.boilerplate?.cpp || "// Write your code here\n";
-        setCode(boilerplate);
-      } else if (language === "cpp" && questionData.id === 2) {
-        // If switching to C++ for question 2
-        const boilerplate =
-          questionData.boilerplate?.cpp || "// Write your code here\n";
-        setCode(boilerplate);
-      } else {
-        // For other languages, show coming soon message
-        setCode(
-          "// Other languages coming soon...\n// Currently only C++ is supported for this problem\n",
-        );
-      }
+  const question = matchData?.questionData;
+  const availableLanguages = useMemo(() => {
+    if (question?.languages) return question.languages;
+    if (question?.boilerplate?.cpp) {
+      return [{ id: "cpp", label: "C++", editor: "cpp", starter: question.boilerplate.cpp }];
     }
-  }, [matchData, language]);
+    return [];
+  }, [question]);
+  const activeLanguage = availableLanguages.find(({ id }) => id === selectedLanguage)
+    ?? availableLanguages[0];
+  const language = activeLanguage?.id;
+  const drafts = useRef({});
 
-  // Redirect if no match data
   useEffect(() => {
-    if (!matchData) {
-      navigate("/home");
-    }
+    if (!activeLanguage) return;
+    const key = `${matchData.matchId}:${activeLanguage.id}`;
+    setCode(drafts.current[key] ?? activeLanguage.starter);
+  }, [activeLanguage, matchData]);
+
+  useEffect(() => {
+    if (!matchData) navigate("/home");
   }, [matchData, navigate]);
 
   // Connect to Socket.IO
@@ -211,9 +203,8 @@ export default function CodingArena() {
     if (!socket || !matchData) return;
     if (isSubmitting) return;
 
-    // Check if using supported language
-    if (language !== "cpp") {
-      setError("Only C++ is currently supported for this problem");
+    if (!language) {
+      setError("This duel has no available languages.");
       return;
     }
 
@@ -385,13 +376,20 @@ export default function CodingArena() {
                 <div className="text-slate-300 space-y-6">
                   <div>
                     <h3 className="text-xl font-bold text-slate-100 mb-3 font-mono">
-                      {matchData?.questionData?.title || "Two Sum"}
+                      {question?.title || "Duel problem"}
                     </h3>
                     <p className="text-sm text-slate-400 leading-relaxed font-sans">
                       {matchData?.questionData?.description ||
                         "Given an array of integers, return indices of the two numbers that add up to a specific target."}
                     </p>
                   </div>
+
+                  {question?.inputFormat && (
+                    <div className="mb-6 space-y-2 text-sm text-slate-300">
+                      <p><strong>Input</strong> {question.inputFormat}</p>
+                      <p><strong>Output</strong> {question.outputFormat}</p>
+                    </div>
+                  )}
 
                   {matchData?.questionData?.examples &&
                     matchData.questionData.examples.length > 0 && (
@@ -468,36 +466,28 @@ export default function CodingArena() {
                       SOLUTION
                     </span>
                     <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-mono border border-slate-700">
-                      {language === "cpp"
-                        ? "C++"
-                        : language === "javascript"
-                          ? "JavaScript"
-                          : language}
+                      {activeLanguage?.label}
                     </span>
                   </div>
                   <select
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
+                    value={language ?? ""}
+                    onChange={(event) => {
+                      drafts.current[`${matchData.matchId}:${language}`] =
+                        editorRef.current?.getValue() ?? code;
+                      setSelectedLanguage(event.target.value);
+                    }}
                     className="bg-slate-800 text-slate-200 font-mono text-xs px-3 py-1.5 rounded border border-slate-700 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
                   >
-                    <option value="cpp">C++</option>
-                    <option value="javascript" disabled>
-                      JavaScript (Coming Soon)
-                    </option>
-                    <option value="python" disabled>
-                      Python (Coming Soon)
-                    </option>
-                    <option value="java" disabled>
-                      Java (Coming Soon)
-                    </option>
+                    {availableLanguages.map(({ id, label }) => (
+                      <option key={id} value={id}>{label}</option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="flex-1 overflow-hidden">
                   <Editor
                     height="100%"
-                    defaultLanguage="cpp"
-                    language="cpp"
+                    language={activeLanguage?.editor ?? "plaintext"}
                     value={code}
                     onChange={(value) => setCode(value || "")}
                     onMount={handleEditorDidMount}
@@ -530,7 +520,7 @@ export default function CodingArena() {
                 <div className="p-4 bg-[#0c0c0e] border-t border-slate-800">
                   <button
                     onClick={handleSubmit}
-                    disabled={isSubmitting || remainingAttempts <= 0}
+                    disabled={!language || isSubmitting || remainingAttempts <= 0}
                     className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-white font-bold py-3 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 shadow-sm active:transform active:scale-[0.99]"
                   >
                     {isSubmitting ? (
@@ -623,14 +613,9 @@ export default function CodingArena() {
                                   </p>
                                   <span className={`text-[10px] font-mono uppercase font-bold ${result.passed ? "text-emerald-500" : "text-red-500"
                                     }`}>
-                                    {result.passed ? "Passed" : "Failed"}
+                                    {result.verdict?.replaceAll("-", " ") ?? (result.passed ? "Passed" : "Failed")}
                                   </span>
                                 </div>
-                                {!result.passed && result.error && (
-                                  <p className="text-xs text-red-400/80 font-mono truncate">
-                                    Error: {result.error}
-                                  </p>
-                                )}
                               </div>
                             </div>
                           ))}
