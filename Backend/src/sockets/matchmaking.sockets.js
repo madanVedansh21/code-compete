@@ -3,7 +3,7 @@ import {
   popTwoPlayers,
   removeFromQueue,
 } from "../redis/queue.redis.js";
-import { isUserPresent } from "../redis/presence.redis.js";
+import { setPresence } from "../redis/presence.redis.js";
 import { createMatch, getMatch, deleteMatch } from "../redis/match.redis.js";
 import { checkRateLimit } from "../redis/ratelimit.redis.js"; // still left to implement
 import { runTestCases } from "../piston/apiWrapper.piston.js";
@@ -22,6 +22,7 @@ export function matchmakingHandlers(io, socket) {
       console.log(` User ${userId} joined matchmaking queue`);
 
       // 1. Add user to queue
+      await setPresence(userId);
       await joinQueue(userId);
       console.log(` User ${userId} added to queue`);
 
@@ -35,19 +36,6 @@ export function matchmakingHandlers(io, socket) {
       }
       console.log(` Players popped from queue: ${players.join(", ")}`);
       const [p1, p2] = players;
-
-      // 3. Presence check (AFK detection)
-      const p1Active = await isUserPresent(p1);
-      const p2Active = await isUserPresent(p2);
-
-      if (!p1Active || !p2Active) {
-        console.log(` Presence fail → p1:${p1Active}, p2:${p2Active}`);
-
-        if (p1Active) await joinQueue(p1);
-        if (p2Active) await joinQueue(p2);
-
-        return;
-      }
 
       // 4. CREATE MATCH
       const matchData = await createMatch(p1, p2);
@@ -81,13 +69,20 @@ export function matchmakingHandlers(io, socket) {
   // USER CLICKS "CANCEL"
   socket.on("queue:leave", async () => {
     console.log(` User ${userId} left queue`);
-    await removeFromQueue(userId);
+    try {
+      await removeFromQueue(userId);
+    } catch (error) {
+      console.error("Could not leave matchmaking queue:", error);
+    }
   });
 
-  // USER DISCONNECTS (close tab / refresh / internet lost)
   socket.on("disconnect", async () => {
-    console.log(` User ${userId} disconnected`);
-    await removeFromQueue(userId);
+    if (io.sockets.adapter.rooms.has(`user:${userId}`)) return;
+    try {
+      await removeFromQueue(userId);
+    } catch (error) {
+      console.error("Could not clear disconnected player from queue:", error);
+    }
   });
 }
 

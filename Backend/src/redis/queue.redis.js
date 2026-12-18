@@ -1,61 +1,37 @@
 import { redis } from "../config/redis.config.js";
 
 const QUEUE_KEY = "matchmaking:queue";
+const JOIN_QUEUE = `
+  if not redis.call("LPOS", KEYS[1], ARGV[1]) then
+    redis.call("LPUSH", KEYS[1], ARGV[1])
+  end
+`;
 
-// Helper function to add timeout to Redis operations
-function withTimeout(promise, timeoutMs = 5000) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("Redis operation timeout")), timeoutMs),
-    ),
-  ]);
-}
+const POP_PLAYERS = `
+  local players = {}
+  while #players < 2 do
+    local player = redis.call("RPOP", KEYS[1])
+    if not player then break end
+    if player ~= players[1] and redis.call("EXISTS", "presence:" .. player) == 1 then
+      table.insert(players, player)
+    end
+  end
+  if #players == 1 then
+    redis.call("RPUSH", KEYS[1], players[1])
+    return {}
+  end
+  return players
+`;
 
-// add player to queue
 export async function joinQueue(userId) {
-  console.log(`  [Redis] Attempting to add ${userId} to queue...`);
-  try {
-    await withTimeout(redis.lpush(QUEUE_KEY, userId));
-    console.log(`[Redis] Successfully added ${userId} to queue`);
-  } catch (error) {
-    console.error(`[Redis] Failed to add ${userId} to queue:`, error.message);
-    throw error;
-  }
+  await redis.eval(JOIN_QUEUE, 1, QUEUE_KEY, userId);
 }
 
-// remove player from queue (if user cancels or closes)
 export async function removeFromQueue(userId) {
-  console.log(`  [Redis] Removing ${userId} from queue...`);
-  try {
-    await withTimeout(redis.lrem(QUEUE_KEY, 0, userId));
-  } catch (error) {
-    console.warn(`  [Redis] Failed to remove ${userId}:`, error.message);
-  }
+  await redis.lrem(QUEUE_KEY, 0, userId);
 }
 
-// pop two players for match
 export async function popTwoPlayers() {
-  console.log(`  [Redis] Attempting to pop two players...`);
-  try {
-    const p1 = await withTimeout(redis.rpop(QUEUE_KEY));
-    if (!p1) {
-      console.log(`  [Redis] No players in queue`);
-      return null;
-    }
-
-    const p2 = await withTimeout(redis.rpop(QUEUE_KEY));
-    if (!p2) {
-      console.log(`  [Redis] Only 1 player in queue, pushing back`);
-      // only 1 player available → push back
-      await withTimeout(redis.rpush(QUEUE_KEY, p1));
-      return null;
-    }
-
-    console.log(`  [Redis] Popped players: ${p1}, ${p2}`);
-    return [p1, p2];
-  } catch (error) {
-    console.error(`  [Redis] Failed to pop players:`, error.message);
-    return null;
-  }
+  const players = await redis.eval(POP_PLAYERS, 1, QUEUE_KEY);
+  return players.length === 2 ? players : null;
 }

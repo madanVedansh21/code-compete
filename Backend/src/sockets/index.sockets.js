@@ -78,6 +78,7 @@ export function setupSockets(server) {
       // 8. Handle disconnect
       socket.on("disconnect", async () => {
         console.log(` User disconnected: ${socket.userId}`);
+        if (io.sockets.adapter.rooms.has(`user:${socket.userId}`)) return;
         await removePresence(socket.userId).catch((err) => {
           console.warn("Disconnect removePresence failed:", err.message);
         });

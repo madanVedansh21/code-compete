@@ -139,6 +139,14 @@ const Main1v1 = () => {
     };
   }, [socket]);
 
+  useEffect(() => {
+    if (!socket || !isSearching) return;
+    const heartbeat = setInterval(() => {
+      if (socket.connected) socket.emit("presence:ping");
+    }, 5000);
+    return () => clearInterval(heartbeat);
+  }, [socket, isSearching]);
+
   // Search timer
   useEffect(() => {
     let interval;

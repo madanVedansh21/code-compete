@@ -2,8 +2,8 @@ import { redis } from "../config/redis.config.js";
 
 export async function setPresence(userId) {
   try {
-    // TTL = 10 seconds
-    await redis.set(`presence:${userId}`, "online", "EX", 10);
+    // TTL = 30 seconds
+    await redis.set(`presence:${userId}`, "online", "EX", 30);
   } catch (error) {
     console.warn("setPresence failed (Redis unavailable):", error.message);
   }
