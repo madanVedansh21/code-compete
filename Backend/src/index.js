@@ -2,7 +2,7 @@ import "dotenv/config";
 import { createServer } from "http";
 import app from "./app.js";
 import { setupSockets } from "./sockets/index.sockets.js";
-import connectDB from "./db/connection.db.js";
+import connectDB from "./DB/connection.db.js";
 
 const port = process.env.PORT || 8000;
 const httpServer = createServer(app);
