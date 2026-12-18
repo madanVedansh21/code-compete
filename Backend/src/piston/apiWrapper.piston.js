@@ -1,6 +1,7 @@
 import testCasesArray from "../data/testcases.json" with { type: "json" };
 
-const PISTON_URL = "https://emkc.org/api/v2/piston/execute";
+const EXECUTE_URL = "https://api.onlinecompiler.io/api/v2/piston/execute";
+const REQUEST_TIMEOUT_MS = 45_000;
 
 // the user is sending the code in leetcode style format
 // so i will have to complete the users code and add the before and after code parts
@@ -55,41 +56,34 @@ int main() {
 `;
 
 export async function executeCode(language, version, code, stdin = "") {
-  try {
-    const response = await fetch(PISTON_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        language: language,
-        version: version,
-        files: [
-          {
-            content: code,
-          },
-        ],
-        stdin: stdin,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Piston API error: ${response.status}`);
-    }
-
-    const result = await response.json();
-    return result;
-  } catch (error) {
-    console.error("Error executing code on Piston:", error);
-    throw error;
+  const apiKey = process.env.ONLINECOMPILER_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error("ONLINECOMPILER_API_KEY is missing");
   }
+
+  const response = await fetch(EXECUTE_URL, {
+    method: "POST",
+    headers: {
+      Authorization: apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      language,
+      version,
+      files: [{ name: "main.cpp", content: code }],
+      stdin,
+    }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    throw new Error(`OnlineCompiler.io returned HTTP ${response.status}`);
+  }
+
+  return response.json();
 }
 
-export async function runTestCases(
-  userCode,
-  language = "cpp",
-  version = "10.2.0",
-) {
+export async function runTestCases(userCode, language = "cpp", version = "*") {
   try {
     // Hardcoded for Add Two Numbers (questionId: 2)
     const questionId = 2;

@@ -6,7 +6,7 @@ This README update was prepared automatically by [Imperavis](https://github.com/
 
 CodeCompete_ is a full-stack competitive programming platform where developers can sign in, find an opponent, solve the same coding challenge in a live arena, submit code against test cases, and climb an Elo-based leaderboard. It combines the feel of LeetCode-style problem solving with multiplayer matchmaking, live presence, match history, streaks, rating graphs, friend requests, and profile analytics.
 
-The project is built as a MERN-style app with a React/Vite frontend, an Express + Socket.IO backend, MongoDB for persistent user/match data, Redis for real-time queue/presence/rate-limit state, and the Piston API for sandboxed code execution.
+The project is built as a MERN-style app with a React/Vite frontend, an Express + Socket.IO backend, MongoDB for persistent user/match data, Redis for real-time queue/presence/rate-limit state, and OnlineCompiler.io's Piston-compatible API for sandboxed code execution.
 
 ---
 
@@ -20,7 +20,7 @@ CodeCompete_ turns coding practice into a competitive head-to-head experience:
 4. Socket.IO pairs two active users and opens a shared match room.
 5. Both players receive the same coding problem.
 6. Each player writes a solution in a Monaco-powered editor.
-7. Submissions are sent to the backend, executed through Piston, and validated against test cases.
+7. Submissions are sent to the backend, executed through OnlineCompiler.io, and validated against test cases.
 8. The first player to pass all tests wins; forfeits are also handled.
 9. Match results are stored, Elo ratings update, streaks are tracked, and profile/leaderboard stats refresh.
 
@@ -39,7 +39,7 @@ CodeCompete_ turns coding practice into a competitive head-to-head experience:
 ### Code execution and judging
 
 - Monaco Editor integration for a professional coding experience
-- Piston API integration for running submitted code
+- OnlineCompiler.io integration for running submitted code
 - Test-case based validation
 - Per-submission result feedback
 - Submission rate limiting through Redis
@@ -103,7 +103,7 @@ CodeCompete_ turns coding practice into a competitive head-to-head experience:
 - **Passport + Google OAuth 2.0**
 - **JWT**
 - **node-cron**
-- **Piston API** for code execution
+- **OnlineCompiler.io** for code execution via its Piston-compatible API
 
 ---
 
@@ -217,6 +217,7 @@ Create `Backend/.env`:
 
 ```env
 PORT=8000
+ONLINECOMPILER_API_KEY=your_onlinecompiler_api_key
 FRONTEND_URL=http://localhost:5174
 CORS_ORIGIN=http://localhost:5174
 
@@ -235,6 +236,8 @@ GOOGLE_CLIENT_ID=your_google_oauth_client_id
 GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret
 GOOGLE_CALLBACK_URL=http://localhost:8000/auth/google/callback
 ```
+
+Get an API key from the [OnlineCompiler.io dashboard](https://api.onlinecompiler.io/compilers/api-keys/) and set it in the backend environment. Each duel submission currently makes five execution requests.
 
 ### 4. Configure frontend environment
 
@@ -288,7 +291,7 @@ Both players receive match:start
 Players submit code from Monaco editor
         │
         ▼
-Backend wraps code + runs Piston test cases
+Backend wraps code + runs test cases on OnlineCompiler.io
         │
         ▼
 If all tests pass: completeMatch()
@@ -321,7 +324,7 @@ Stores rating history points used to render profile rating graphs.
 ## Project highlights
 
 - Built real-time matchmaking from scratch with Redis + Socket.IO
-- Integrated online code execution through Piston
+- Integrated online code execution through OnlineCompiler.io
 - Implemented Elo updates for competitive ranking
 - Designed a dark, developer-focused UI for the landing page and coding arena
 - Added social features so users can build friend networks and duel known opponents
