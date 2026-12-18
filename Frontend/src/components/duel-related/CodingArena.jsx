@@ -127,6 +127,7 @@ export default function CodingArena() {
       import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
     const socketConnection = io(apiBaseUrl, {
       withCredentials: true,
+      auth: (callback) => callback({ token: localStorage.getItem("token") }),
       transports: ["websocket", "polling"],
     });
 

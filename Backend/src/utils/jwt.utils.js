@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
 
 export const REFRESH_COOKIE_OPTIONS = {
@@ -15,6 +16,7 @@ export const generateAccessToken = (userId) => {
 export const generateRefreshToken = (userId) => {
   return jwt.sign({ userId }, process.env.REFRESH_TOKEN_SECRET, {
     expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "7d",
+    jwtid: randomUUID(),
   });
 };
 

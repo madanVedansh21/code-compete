@@ -89,6 +89,7 @@ const Main1v1 = () => {
     // Connect to Socket.IO server with credentials
     const socketConnection = io(apiBaseUrl, {
       withCredentials: true,
+      auth: (callback) => callback({ token: localStorage.getItem("token") }),
       transports: ["websocket", "polling"],
     });
 

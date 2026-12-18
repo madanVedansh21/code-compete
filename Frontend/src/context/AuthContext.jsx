@@ -1,135 +1,143 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 
-/*
- * AuthContext - User Authentication State Management
- *
- * Usage in any component:
- *
- * import { useAuth } from '../context/AuthContext';
- *
- * function MyComponent() {
- *   const { user, login, logout, loading } = useAuth();
- *
- *   // Check if user is logged in
- *   if (loading) return <div>Loading...</div>;
- *   if (!user) return <div>Please log in</div>;
- *
- *   // Access user data
- *   return <div>Welcome {user.name}</div>;
- * }
- */
-
 const AuthContext = createContext();
+const apiBaseUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
 
-// this is a different function that we made and exporting from this file this has nothing to do with to create context
-//  it is just to check and wrap the children with the AuthContext and provided value ie AuthContext.Provider
+function expiresAt(token) {
+  try {
+    return jwtDecode(token).exp * 1000 || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function storeToken(token) {
+  if (token) {
+    localStorage.setItem("token", token);
+  } else {
+    localStorage.removeItem("token");
+  }
+}
+
+async function refreshToken(signal) {
+  const response = await fetch(`${apiBaseUrl}/auth/refresh`, {
+    method: "POST",
+    credentials: "include",
+    signal,
+  });
+  if (!response.ok) return null;
+  const data = await response.json();
+  return data.accessToken;
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
+  const sessionVersion = useRef(0);
 
-  // Check for existing session on mount
   useEffect(() => {
-    const checkAuth = async () => {
-      const token = localStorage.getItem("token");
+    const controller = new AbortController();
+    const version = sessionVersion.current;
 
-      if (token) {
-        const decoded = jwtDecode(token);
-        const now = Date.now() / 1000; // seconds
-        if (decoded.exp && decoded.exp > now) {
-          // Token is valid, fetch user from backend
-          try {
-            const baseUrl =
-              import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
-            const res = await fetch(`${baseUrl}/api/user/getuser`, {
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-              },
-            });
-            if (res.ok) {
-              const data = await res.json();
-              if (data.success && data.data) {
-                setUser(data.data);
-              } else {
-                setUser(null);
-              }
-            } else {
-              setUser(null);
-            }
-          } catch (err) {
-            setUser(null);
-          }
-        } else {
-          // Token expired, remove it
-          localStorage.removeItem("token");
+    async function checkAuth() {
+      const stored = localStorage.getItem("token");
+      try {
+        const accessToken = expiresAt(stored) > Date.now()
+          ? stored
+          : await refreshToken(controller.signal);
+        if (controller.signal.aborted || version !== sessionVersion.current) return;
+
+        if (!accessToken) {
+          storeToken(null);
+          return;
+        }
+
+        const response = await fetch(`${apiBaseUrl}/api/user/getuser`, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (controller.signal.aborted || version !== sessionVersion.current) return;
+        storeToken(accessToken);
+        setToken(accessToken);
+        setUser(data.data);
+      } catch {
+        if (!controller.signal.aborted && version === sessionVersion.current) {
           setUser(null);
         }
-      } else {
-        setUser(null);
+      } finally {
+        if (!controller.signal.aborted && version === sessionVersion.current) {
+          setLoading(false);
+        }
       }
-      setLoading(false);
-    };
+    }
 
     checkAuth();
+    return () => controller.abort();
   }, []);
 
-  const completeAuthSession = (token, userData = null) => {
-    localStorage.setItem("token", token);
-    const secureFlag = window.location.protocol === "https:" ? "; secure" : "";
-    document.cookie = `token=${token}; path=/${secureFlag}; samesite=strict`;
-    if (userData) {
-      setUser(userData);
-    }
-  };
+  useEffect(() => {
+    if (!token) return;
+    const controller = new AbortController();
+    const version = sessionVersion.current;
+    let timer;
 
-  const logout = async () => {
+    async function renew() {
+      try {
+        const nextToken = await refreshToken(controller.signal);
+        if (controller.signal.aborted || version !== sessionVersion.current) return;
+        storeToken(nextToken);
+        setToken(nextToken);
+        if (!nextToken) setUser(null);
+      } catch {
+        if (controller.signal.aborted || version !== sessionVersion.current) return;
+        timer = setTimeout(renew, 5000);
+      }
+    }
+
+    const remaining = expiresAt(token) - Date.now();
+    timer = setTimeout(renew, Math.max(1000, remaining - 30_000));
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [token]);
+
+  function completeAuthSession(accessToken, userData = null) {
+    sessionVersion.current++;
+    storeToken(accessToken);
+    setToken(accessToken);
+    if (userData) setUser(userData);
+    setLoading(false);
+  }
+
+  async function logout() {
+    sessionVersion.current++;
+    storeToken(null);
+    setToken(null);
+    setUser(null);
     try {
-      const baseUrl =
-        import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
-      await fetch(`${baseUrl}/auth/logout`, {
+      await fetch(`${apiBaseUrl}/auth/logout`, {
         method: "POST",
         credentials: "include",
       });
     } catch {
-      // Ignore network errors on logout; still clear local session
+      // The local session is already cleared.
     }
-    localStorage.removeItem("token");
-    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
-    setUser(null);
-  };
+  }
 
-  const value = {
-    user,
-    setUser,
-    loading,
-    completeAuthSession,
-    logout,
-  };
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, setUser, loading, completeAuthSession, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
+  if (!context) throw new Error("useAuth must be used within an AuthProvider");
   return context;
-}
-
-export function AuthCallback() {
-  const navigate = useNavigate();
-  const { setUser } = useAuth();
-
-  useEffect(() => {
-    // ...fetch token from URL or backend...
-    // localStorage.setItem("token", token);
-    // setUser(user); // optional, AuthContext will fetch user anyway
-
-    // Redirect to home page after login
-    navigate("/dashboard"); // or "/dashboard"
-  }, [navigate, setUser]);
-
-  return <div>Logging you in...</div>;
 }

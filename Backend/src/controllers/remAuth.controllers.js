@@ -10,9 +10,10 @@ export const logoutUser = async (req, res) => {
   if (refreshToken) {
     try {
       const decoded = verifyRefreshToken(refreshToken);
-      await User.findByIdAndUpdate(decoded.userId, {
-        $unset: { refreshToken: 1 },
-      });
+      await User.updateOne(
+        { _id: decoded.userId, "refreshToken.token": refreshToken },
+        { $unset: { refreshToken: 1 } },
+      );
     } catch {
       // Ignore expired/invalid refresh token during logout; still clear cookie
     }

@@ -25,7 +25,7 @@ export function setupSockets(server) {
     try {
       // 1. Extract cookies from handshake
       const cookies = cookie.parse(socket.request.headers.cookie || "");
-      const token = cookies.token; // must match cookie name
+      const token = socket.handshake.auth.token || cookies.token;
 
       if (!token) {
         console.log(" WebSocket rejected: No token cookie");
