@@ -31,6 +31,10 @@ export const getUserRatings = async (req, res) => {
 export const getUserMatchesPerDay = async (req, res) => {
   try {
     const userId = req.params.userId;
+    if (!mongoose.isObjectIdOrHexString(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+
 
     // Aggregate matches grouped by day using the efficient indexes
     const matchesPerDay = await Match.aggregate([
@@ -170,7 +174,10 @@ export const updateUserImageUrl = async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
-    const { avatarUrl } = req.body; // get the new image url from the json that is sent in the request body
+    const { avatarUrl } = req.body ?? {};
+    if (typeof avatarUrl !== "string") {
+      return res.status(400).json({ message: "An avatar URL is required" });
+    }
     user.avatarUrl = avatarUrl;
     await user.save();
     return res.status(200).json({
@@ -178,7 +185,8 @@ export const updateUserImageUrl = async (req, res) => {
       message: "User image url updated successfully",
     });
   } catch (error) {
-    console.log("error updating the User's image url ", error);
+    console.error("Error updating avatar:", error);
+    return res.status(500).json({ message: "Could not update avatar" });
   }
 };
 
@@ -268,8 +276,13 @@ export const handleUserQuerySearch = async (req, res) => {
 export const getUserMatchesHistory = async (req, res) => {
   try {
     const userId = req.userId;
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 6;
+    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 6);
+    if (!Number.isSafeInteger(page) || page < 1 ||
+        !Number.isSafeInteger(limit) || limit < 1 || limit > 100 ||
+        !Number.isSafeInteger((page - 1) * limit)) {
+      return res.status(400).json({ message: "Invalid pagination" });
+    }
     const skip = (page - 1) * limit;
 
     const matches = await Match.find({
@@ -293,7 +306,7 @@ export const getUserMatchesHistory = async (req, res) => {
 
     // Transform matches to include opponent info and result
     const transformedMatches = matches.map((match) => {
-      const isPlayer1 = match.player1._id.toString() === userId;
+      const isPlayer1 = match.player1?._id.toString() === userId;
       const opponent = isPlayer1 ? match.player2 : match.player1;
 
       let result = "draw";
@@ -303,9 +316,9 @@ export const getUserMatchesHistory = async (req, res) => {
 
       return {
         id: match._id,
-        opponentName: opponent.fullName,
-        opponentAvatar: opponent.avatarUrl,
-        opponentRating: opponent.rating,
+        opponentName: opponent?.fullName ?? "Unknown player",
+        opponentAvatar: opponent?.avatarUrl,
+        opponentRating: opponent?.rating,
         result: result,
         problemTitle: match.problemTitle || "Problem N/A",
         date: match.playedAt,
@@ -329,7 +342,7 @@ export const getUserByParamId = async (req, res) => {
     console.log("getUserByParamId called with id:", req.params.id);
     const userId = req.params.id;
     const user = await User.findById(userId).select(
-      "_id fullName email rating avatarUrl createdAt",
+      "_id fullName rating avatarUrl createdAt",
     );
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -350,7 +363,7 @@ export const getUserByName = async (req, res) => {
     console.log("getUserByName called with name:", req.params.fullName);
     const fullName = req.params.fullName;
     const user = await User.findOne({ fullName: fullName }).select(
-      "_id fullName email rating avatarUrl createdAt",
+      "_id fullName rating avatarUrl createdAt",
     );
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -415,7 +428,10 @@ export const getOnlineFriends = async (req, res) => {
 
 export const getLeaderboardData = async (req, res) => {
   try {
-    const topN = parseInt(req.query.top) || 10;
+    const topN = Number(req.query.top ?? 10);
+    if (!Number.isInteger(topN) || topN < 1 || topN > 100) {
+      return res.status(400).json({ message: "Invalid leaderboard size" });
+    }
     const users = await User.find()
       .select("_id fullName rating avatarUrl")
       .sort({ rating: -1 })
@@ -429,8 +445,8 @@ export const getLeaderboardData = async (req, res) => {
         });
         const losses = await Match.countDocuments({
           $or: [
-            { player1: user._id, winner: { $ne: user._id, $exists: true } },
-            { player2: user._id, winner: { $ne: user._id, $exists: true } },
+            { player1: user._id, winner: { $nin: [user._id, null] } },
+            { player2: user._id, winner: { $nin: [user._id, null] } },
           ],
         });
 

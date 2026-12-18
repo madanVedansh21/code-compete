@@ -32,11 +32,9 @@ export default function MatchesHistory() {
     // console.log("Starting to fetch matches...");
     setLoading(true);
     try {
-      // console.log(
-      //   "Making API request to:",
-      //   `/api/user/getMatchesHistory?page=1&limit=4`,
-      // );
-      const res = await fetch(`/api/user/getMatchesHistory?page=1&limit=4`, {
+      const apiBaseUrl =
+        import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
+      const res = await fetch(`${apiBaseUrl}/api/user/getMatchesHistory?page=1&limit=4`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
