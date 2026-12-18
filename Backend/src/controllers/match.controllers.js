@@ -1,5 +1,6 @@
 import Match from "../models/matches.models.js";
 import User from "../models/user.models.js";
+import { recordSolve } from "../utils/streak.utils.js";
 
 // ELO Rating calculation
 // K-factor: 32 (standard for competitive games)
@@ -26,7 +27,7 @@ function calculateEloRating(winnerRating, loserRating) {
   };
 }
 
-export async function completeMatch(duel, winnerId) {
+export async function completeMatch(duel, winnerId, reason) {
   const { matchId, p1, p2, problemTitle } = duel;
   if (!matchId || p1 === p2 || ![p1, p2, null].includes(winnerId)) {
     throw new Error("Invalid duel result");
@@ -52,15 +53,14 @@ export async function completeMatch(duel, winnerId) {
       loser.rating = ratings.loserRating;
     }
 
-    for (const player of [player1, player2]) {
-      const streak = player.streakDetails;
-      if (!streak.hasSolvedToday) {
-        streak.currentStreak++;
-        streak.longestStreak = Math.max(streak.currentStreak, streak.longestStreak);
-        streak.hasSolvedToday = true;
-      }
-      await player.save({ session });
+    const playedAt = new Date();
+    if (reason === "completed" && winnerId) {
+      const winner = winnerId === p1 ? player1 : player2;
+      recordSolve(winner.streakDetails, playedAt);
     }
+
+    await player1.save({ session });
+    await player2.save({ session });
 
     const match = new Match({
       duelId: matchId,
@@ -68,6 +68,7 @@ export async function completeMatch(duel, winnerId) {
       player1: p1,
       player2: p2,
       winner: winnerId,
+      playedAt,
       updatedRatingPlayer1: player1.rating,
       updatedRatingPlayer2: player2.rating,
     });

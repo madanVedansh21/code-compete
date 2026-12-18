@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import RatingSnapshot from "../models/ratings.models.js";
 import Match from "../models/matches.models.js";
 import User from "../models/user.models.js";
+import { currentStreak } from "../utils/streak.utils.js";
 
 export const getUserRatings = async (req, res) => {
   try {
@@ -237,7 +238,7 @@ export const getStreakCount = async (req, res) => {
     return res.status(200).json({
       success: true,
       data: {
-        streakCount: user.streakDetails.currentStreak,
+        streakCount: currentStreak(user.streakDetails),
       },
     });
   } catch (error) {
@@ -562,7 +563,7 @@ export const getUserStats = async (req, res) => {
 
     // Get streak info from user model
     const bestStreak = user.streakDetails?.longestStreak || 0;
-    const currentStreak = user.streakDetails?.currentStreak || 0;
+    const activeStreak = currentStreak(user.streakDetails);
 
     return res.status(200).json({
       success: true,
@@ -573,7 +574,7 @@ export const getUserStats = async (req, res) => {
         winRate,
         avgRating,
         bestStreak,
-        currentStreak,
+        currentStreak: activeStreak,
         matchesThisWeek,
         weeklyChange,
       },

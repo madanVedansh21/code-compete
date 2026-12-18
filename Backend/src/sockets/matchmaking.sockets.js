@@ -93,7 +93,7 @@ async function findPlayerDuel(matchId, userId) {
 }
 
 async function endDuel(io, duel, winner, reason, forfeited) {
-  const matchResult = await completeMatch(duel, winner);
+  const matchResult = await completeMatch(duel, winner, reason);
   if (!matchResult) return false;
 
   io.to([`user:${duel.p1}`, `user:${duel.p2}`]).emit("match:ended", {

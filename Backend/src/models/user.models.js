@@ -40,10 +40,7 @@ const userSchema = new Schema(
         type: Number,
         default: 0,
       },
-      hasSolvedToday: {
-        type: Boolean,
-        default: false,
-      },
+      lastSolvedAt: Date,
     },
     avatarUrl: {
       type: String,
