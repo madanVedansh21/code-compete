@@ -192,37 +192,24 @@ export const updateUserImageUrl = async (req, res) => {
 
 export const removeFriendFromList = async (req, res) => {
   try {
-    const friendId = req.body.friendId; // the id of the friend to be removed
-    const userId = req.userId; // to remove the friend from this user's friend list
-
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+    const { friendId } = req.body ?? {};
+    const userId = req.userId;
+    if (!mongoose.isObjectIdOrHexString(friendId) || friendId === userId) {
+      return res.status(400).json({ message: "Invalid friend ID" });
     }
 
-    const friend = await User.findById(friendId);
-    if (!friend) {
-      return res.status(404).json({ message: "Friend not found" });
-    }
-
-    // check if the friend is in the user's friend list
-    if (!user.friends.includes(friendId)) {
-      return res
-        .status(400)
-        .json({ message: "Friend is not in your friend list" });
-    }
-
-    // Remove friend from user's list
-    user.friends = user.friends.filter(
-      (frdId) => frdId.toString() !== friendId,
-    );
-    await user.save();
-
-    // Remove user from friend's list (bidirectional removal)
-    friend.friends = friend.friends.filter(
-      (frdId) => frdId.toString() !== userId,
-    );
-    await friend.save();
+    await User.db.transaction(async (session) => {
+      await User.updateOne(
+        { _id: userId },
+        { $pull: { friends: friendId } },
+        { session },
+      );
+      await User.updateOne(
+        { _id: friendId },
+        { $pull: { friends: userId } },
+        { session },
+      );
+    });
 
     return res.status(200).json({
       success: true,
@@ -691,36 +678,40 @@ export const getPendingRequestsCount = async (req, res) => {
 
 export const acceptFriendRequest = async (req, res) => {
   try {
-    const userId = req.userId; // logged in user accepting the request
-    const requestId = req.params.requestId; // the _id of the request in friendRequests array
-
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+    const { requestId } = req.params;
+    if (!mongoose.isObjectIdOrHexString(requestId)) {
+      return res.status(400).json({ message: "Invalid friend request ID" });
     }
 
-    // Find the friend request
-    const requestIndex = user.friendRequests.findIndex(
-      (req) => req._id.toString() === requestId,
-    );
-    if (requestIndex === -1) {
+    const accepted = await User.db.transaction(async (session) => {
+      const user = await User.findById(req.userId).session(session);
+      const request = user?.friendRequests.id(requestId);
+      if (!request) return false;
+
+      const sender = await User.updateOne(
+        { _id: request.from },
+        {
+          $addToSet: { friends: user._id },
+          $pull: { friendRequests: { from: user._id } },
+        },
+        { session },
+      );
+      if (!sender.matchedCount) return false;
+
+      await User.updateOne(
+        { _id: user._id },
+        {
+          $addToSet: { friends: request.from },
+          $pull: { friendRequests: { from: request.from } },
+        },
+        { session },
+      );
+      return true;
+    });
+
+    if (!accepted) {
       return res.status(404).json({ message: "Friend request not found" });
     }
-
-    const fromUserId = user.friendRequests[requestIndex].from;
-
-    // Add both users to each other's friend lists
-    user.friends.push(fromUserId);
-    user.friendRequests.splice(requestIndex, 1);
-    await user.save();
-
-    // Add current user to the other user's friend list
-    const fromUser = await User.findById(fromUserId);
-    if (fromUser) {
-      fromUser.friends.push(userId);
-      await fromUser.save();
-    }
-
     return res.status(200).json({
       success: true,
       message: "Friend request accepted",

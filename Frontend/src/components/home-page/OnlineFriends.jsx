@@ -63,7 +63,7 @@ export default function OnlineFriends() {
             className="w-5 h-5 text-emerald-400 fill-emerald-400"
             strokeWidth={2}
           />
-          <h2 className="code-font text-sm text-white">Online Friends</h2>
+          <h2 className="code-font text-sm text-white">Recently Active Friends</h2>
         </div>
         <div className="flex items-center justify-center py-8">
           <div className="inline-block w-6 h-6 border-2 border-slate-600 border-t-emerald-500 rounded-full animate-spin"></div>
@@ -79,7 +79,7 @@ export default function OnlineFriends() {
           <div className="w-2 h-2 bg-emerald-500 rounded-full absolute top-0 right-0 animate-pulse"></div>
           <Users className="w-5 h-5 text-slate-400" strokeWidth={2} />
         </div>
-        <h2 className="font-mono text-sm text-slate-100 font-bold uppercase tracking-wider flex-1">Online Friends</h2>
+        <h2 className="font-mono text-sm text-slate-100 font-bold uppercase tracking-wider flex-1">Recently Active Friends</h2>
         <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-mono font-bold px-2 py-1 rounded">
           {onlineFriends.length}
         </span>
@@ -93,7 +93,7 @@ export default function OnlineFriends() {
               strokeWidth={1.5}
             />
             <p className="text-sm text-slate-400 font-medium">
-              No friends online
+              No recently active friends
             </p>
           </div>
         ) : (
