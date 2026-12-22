@@ -84,3 +84,34 @@ test("requires the backend API key before calling the provider", async (t) => {
   await assert.rejects(judgeSubmission(), /ONLINECOMPILER_API_KEY is missing/);
   assert.equal(fetch.mock.callCount(), 0);
 });
+test("sends each enabled language with the correct runtime and entry file", async (t) => {
+  const programs = [
+    ["cpp", "main.cpp", "int main() {}"],
+    ["python", "main.py", "print(42)"],
+    ["javascript", "main.js", "console.log(42);"],
+    ["java", "Main.java", "public class Main {}"],
+  ];
+  const problem = {
+    judge: "program",
+    comparator: "integer",
+    starters: Object.fromEntries(programs.map(([language]) => [language, ""])),
+  };
+  const fixture = { stdin: "21", expectedOutput: "42" };
+
+  for (const [language, file, code] of programs) {
+    await t.test(language, async (subtest) => {
+      mockExecution(subtest, async (_url, options) => {
+        assert.deepEqual(JSON.parse(options.body), {
+          language,
+          version: "*",
+          files: [{ name: file, content: code }],
+          stdin: fixture.stdin,
+        });
+        return Response.json({ run: { stdout: "42\n", code: 0, status: null } });
+      });
+
+      const result = await runTestCases(problem, [fixture], code, language);
+      assert.equal(result.allPassed, true);
+    });
+  }
+});

@@ -244,13 +244,13 @@ Get an API key from the [OnlineCompiler.io dashboard](https://api.onlinecompiler
 Run these commands from `Backend` after setting the MongoDB environment variables.
 
 ```bash
-node src/problems/import.js --publish=2
-node src/problems/import.js --apply --publish=2
+node src/problems/import.js --publish=1,2,3,4,5,6,7,8,9,10
+node src/problems/import.js --apply --publish=1,2,3,4,5,6,7,8,9,10
 ```
 
-The first command previews the import. The second imports the fixtures, publishes Add Two Numbers, and leaves the other problems as drafts. Repeating the import preserves existing data and reports conflicts. A revised problem requires a new revision and an explicit update of its active revision.
+The first command previews the import. The second imports and publishes all ten problems and their starter templates. Repeating the import preserves existing data and reports conflicts. A revised problem requires a new revision and an explicit update of its active revision.
 
-Set `DUEL_PROBLEM_SOURCE=mongodb` to use the published catalog. The default keeps new duels on the legacy C++ problem during rollout. Set `DUEL_LANGUAGES=cpp,python,javascript,java` after verifying hosted execution for those languages. The default is `cpp`. Language changes apply to new duels.
+New duels use the published MongoDB catalog and enable C++, Python, JavaScript, and Java by default. Set `DUEL_LANGUAGES` to restrict the language list for new duels. Set `DUEL_PROBLEM_SOURCE=legacy` to restore the legacy Add Two Numbers C++ path for new duels. The backend requires `ONLINECOMPILER_API_KEY` for submissions in either mode.
 
 ### 4. Configure frontend environment
 

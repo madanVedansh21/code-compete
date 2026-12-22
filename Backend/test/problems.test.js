@@ -54,8 +54,8 @@ test("uses the pinned revision and keeps fixtures and harness details out of are
 test("selects only published revisions with fixtures and filters enabled languages", async (t) => {
   const source = process.env.DUEL_PROBLEM_SOURCE;
   const enabled = process.env.DUEL_LANGUAGES;
-  process.env.DUEL_PROBLEM_SOURCE = "mongodb";
-  process.env.DUEL_LANGUAGES = "cpp,python";
+  delete process.env.DUEL_PROBLEM_SOURCE;
+  delete process.env.DUEL_LANGUAGES;
   t.after(() => {
     if (source === undefined) delete process.env.DUEL_PROBLEM_SOURCE;
     else process.env.DUEL_PROBLEM_SOURCE = source;
@@ -76,7 +76,10 @@ test("selects only published revisions with fixtures and filters enabled languag
 
   const selected = await selectProblem();
   assert.equal(selected.legacyId, 2);
-  assert.deepEqual(Object.keys(selected.starters), ["cpp", "python"]);
+  assert.deepEqual(Object.keys(selected.starters), ["cpp", "python", "javascript", "java"]);
+
+  process.env.DUEL_LANGUAGES = "cpp,python";
+  assert.deepEqual(Object.keys((await selectProblem()).starters), ["cpp", "python"]);
 });
 
 test("generates syntactically valid JavaScript for the linked-list judge", () => {

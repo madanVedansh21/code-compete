@@ -5,7 +5,7 @@ import { seedCatalog } from "./seed-data.js";
 const legacy = seedCatalog().find(({ problem }) => problem.legacyId === 2);
 
 function withEnabledLanguages(problem) {
-  const enabled = (process.env.DUEL_LANGUAGES || "cpp").split(",").map((entry) => entry.trim());
+  const enabled = (process.env.DUEL_LANGUAGES || Object.keys(languages).join(",")).split(",").map((entry) => entry.trim());
   const starters = Object.fromEntries(Object.entries(problem.starters).filter(
     ([id]) => enabled.includes(id) && Object.hasOwn(languages, id),
   ));
@@ -17,7 +17,7 @@ function legacyProblem() {
 }
 
 export async function selectProblem() {
-  if (process.env.DUEL_PROBLEM_SOURCE !== "mongodb") return legacyProblem();
+  if (process.env.DUEL_PROBLEM_SOURCE === "legacy") return legacyProblem();
 
   const eligible = await Problem.find({ activeRevision: { $type: "number" } })
     .select("legacyId activeRevision").lean();
