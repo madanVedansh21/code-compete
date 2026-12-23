@@ -6,8 +6,6 @@ const userSchema = new Schema(
     googleId: {
       type: String,
       required: false,
-      unique: true,
-      sparse: true,
     },
     fullName: {
       type: String,
@@ -86,6 +84,8 @@ const userSchema = new Schema(
   },
   { timestamps: true },
 );
+
+userSchema.index({ googleId: 1 }, { unique: true, sparse: true, name: "googleId_unique_sparse" });
 
 userSchema.pre("save", async function () {
   if (!this.isModified("password") || !this.password) return;

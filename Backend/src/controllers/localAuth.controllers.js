@@ -77,10 +77,12 @@ export const signupUser = async (req, res) => {
       user: sanitizeUser(user),
     });
   } catch (error) {
-    if (error?.code === 11000) {
+    if (error?.code === 11000 && (error.keyPattern?.email || error.keyPattern?.fullName)) {
       return res.status(409).json({
         success: false,
-        message: "User with this email or fullName already exists",
+        message: error.keyPattern.email
+          ? "An account with this email already exists"
+          : "This fullName is already taken",
       });
     }
     console.error("Error in signupUser:", error);
